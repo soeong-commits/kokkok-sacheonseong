@@ -332,9 +332,12 @@ const BASE = [
   {c:8,r:9,k:22,g:'up'},{c:8,r:10,k:24,g:'none'},
 ];
 const CYCLE = ['down','right','none','up','left'];
+// 화면의 Level 1 은 표의 5번째 줄(6×7, 아래로 떨어짐)에서 시작해요. 앞의 쉬운 네 줄(4×4~6×6)은 쓰지 않아요.
+const START = 5;
 function levelDef(n){
-  const d = n <= BASE.length ? {...BASE[n-1]} : {c:8,r:10,k:24,g:CYCLE[(n - BASE.length - 1) % CYCLE.length]};
-  const perTile = Math.max(2.6, 5 - (n - 1) * 0.16);
+  const m = n + START - 1;
+  const d = m <= BASE.length ? {...BASE[m-1]} : {c:8,r:10,k:24,g:CYCLE[(m - BASE.length - 1) % CYCLE.length]};
+  const perTile = Math.max(2.6, 5 - (m - 1) * 0.16);
   d.time = Math.round(d.c * d.r * perTile / 5) * 5;
   return d;
 }
@@ -598,10 +601,11 @@ function match(a, b, path){
     setTimeout(() => { const moved = sync(); setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 170 : 0); }, 170);
   } else stuck();
 }
+// 이을 수 있는 짝이 하나도 없으면 다시 섞어 주지 않고 게임 오버예요(직접 '섞기'를 쓰면 살아날 수 있어요).
 function stuck(){
   if (G.over || SC.findMove(G.g)) return;
-  G.busy = true;
-  setTimeout(() => { toast('이을 수 있는 짝이 없어서 섞었어요'); mix(() => { G.busy = false; }); }, 380);
+  G.over = true; G.run = false; G.busy = true;
+  setTimeout(() => { G.busy = false; lose(true); }, 450);
 }
 function mix(done){
   select(null); clearHint(); snd.mix();
@@ -674,6 +678,7 @@ $('#tHint').addEventListener('click', () => {
 
 // ── 시트 ──
 const veil = $('#veil');
+let firstLv = 0;
 const sheetOpen = () => veil.classList.contains('on');
 function sheet(title, html, hideBoard){
   $('#sT').textContent = title; $('#sB').innerHTML = html; delete veil.dataset.soft;
@@ -685,10 +690,10 @@ veil.addEventListener('click', e => {
   if (e.target === veil && veil.dataset.soft) { veil.classList.remove('on'); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
-  if (act === 'resume') closeSheet();
+  if (act === 'resume') { if (firstLv) { const l = firstLv; firstLv = 0; start(l); } else closeSheet(); }
   else if (act === 'close') veil.classList.remove('on');
   else if (act === 'map') showMap();
-  else if (act === 'play') { start(+b.dataset.lv); if (!S.seen) help(false); }
+  else if (act === 'play') { start(+b.dataset.lv); if (!S.seen) { firstLv = +b.dataset.lv; help(false); } }
   else if (act === 'restart') { veil.classList.remove('on'); start(S.level); }
   else if (act === 'next') { veil.classList.remove('on'); start(S.level + 1); }
   else if (act === 'help') help(true);
@@ -708,7 +713,7 @@ const HOW = `<div class="how"><svg viewBox="0 0 210 118">
   <g fill="#2A6FA8" font-family="Nunito,sans-serif" font-weight="900" font-size="13" text-anchor="middle"><text x="32" y="13">1</text><text x="176" y="13">2</text></g>
 </svg></div>`;
 function help(fromPause){
-  sheet('놀이 방법', `${HOW}<p>같은 그림 두 개를 골라요.<br>두 번 이하로 꺾이는 선으로 이어지면 사라져요.</p><p class="sub">시간 안에 모든 타일을 없애면 성공이에요.<br>빨리 끝낼수록 별이 많아져요.</p><button class="btn" data-act="${fromPause ? 'resume' : 'resume'}">${fromPause ? '계속하기' : '시작하기'}</button>`, fromPause);
+  sheet('놀이 방법', `${HOW}<p>같은 그림 두 개를 골라요.<br>두 번 이하로 꺾이는 선으로 이어지면 사라져요.</p><p class="sub">시간 안에 모든 타일을 없애면 성공이에요.<br>이을 짝이 없어지면 게임이 끝나요.</p><button class="btn" data-act="${fromPause ? 'resume' : 'resume'}">${fromPause ? '계속하기' : '시작하기'}</button>`, fromPause);
   S.seen = true; save();
 }
 $('#bPause').addEventListener('click', () => {
@@ -721,8 +726,12 @@ function win(){
   S.coins += gain; S.stars[cleared] = Math.max(S.stars[cleared] || 0, n); S.max = Math.max(S.max, cleared + 1); save(); hud(); snd.win();
   sheet('Level ' + cleared + ' 성공!', `<div class="stars">${[0,1,2].map(i => `<span class="${i < n ? 'on' : ''}">${ic('star')}</span>`).join('')}</div><p>${['', '아슬아슬했어요!', '잘했어요!', '완벽해요!'][n]}</p><div class="reward"><span class="ic">${ic('coin')}</span>+${gain}</div><p class="sub">${chest ? `보물 상자 보너스 +${CHEST} 포함 · ` : ''}남은 시간 ${fmt(G.time)}</p><button class="btn" data-act="next">다음 단계</button><button class="btn plain" data-act="map">지도로</button>`);
 }
-function lose(){
-  G.over = true; G.run = false; select(null); clearHint(); snd.lose();
+function lose(noMove){
+  G.over = true; G.run = false; select(null); clearHint(); snd.lose(); $('#warn').classList.remove('on');
+  if (noMove) {
+    sheet('게임 오버', `<p>이을 수 있는 짝이 더 없어요.</p><p class="sub">타일이 ${G.left * 2}개 남았어요</p><button class="btn" data-act="restart">다시 하기</button><button class="btn plain" data-act="map">지도로</button>`);
+    return;
+  }
   const can = S.coins >= MORE_COST;
   sheet('시간 끝!', `<p>타일이 ${G.left * 2}개 남았어요.</p><button class="btn gold" data-act="more" ${can ? '' : 'disabled'}>${MORE_SEC}초 더 하기 · 코인 ${MORE_COST}</button>${can ? '' : `<p class="sub" style="margin-top:8px">코인이 ${MORE_COST}개 있어야 해요</p>`}<button class="btn" data-act="restart">다시 하기</button><button class="btn plain" data-act="map">지도로</button>`);
 }
@@ -826,7 +835,7 @@ document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastE
 probeArt().then(ok => {
   ART = ok; if (ok) applyArt();
   requestAnimationFrame(t => { prev = t; tick(t); });
-  if (qs.get('lv')) { start(S.level); if (!S.seen) help(false); }
+  if (qs.get('lv')) { start(S.level); if (!S.seen) { firstLv = S.level; help(false); } }
   else showMap();
 });
 })();
