@@ -555,7 +555,7 @@ addEventListener('pointerdown', () => { audio(); musicStart(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) musicStop(); else if (AC) musicStart(); });
 
 // ── 그림: 에셋 파일이 있으면 그림으로, 없으면 이모지로 ──
-const AV = '?v=14';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
+const AV = '?v=15';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
 let ART = false;
 const face = t => ART ? `<img src="assets/t-${NAMES[t]}.webp${AV}" alt="" draggable="false">` : `<span class="em">${EMOJI[t]}</span>`;
 function probeArt(){
