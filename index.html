@@ -232,7 +232,7 @@ img{pointer-events:none;-webkit-user-drag:none}
 #map{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#FFCB3C}
 body.map #map{display:flex}
 body.map #app{visibility:hidden}
-#mHud{position:absolute;right:12px;top:0;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 0 0;z-index:2;pointer-events:none}
+#mHud{position:absolute;right:12px;top:0;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 0 0;z-index:50;pointer-events:none}
 .pills{display:flex;gap:10px;align-items:center}
 #mScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
 #mScroll::-webkit-scrollbar{display:none}
@@ -351,6 +351,8 @@ body.map #app{visibility:hidden}
 
 /* ── '여기!' 말풍선: 지금 단계를 맨 위 레이어로 올리고, 버튼 위에 꼬리까지 한 덩어리인 흰 말풍선 ── */
 .nd.cur{z-index:30}
+.mist{position:absolute;left:0;right:0;top:0;height:380px;z-index:25;pointer-events:none;background:radial-gradient(circle at 6% 150px,#FFF9E6 70px,rgba(255,249,230,0) 71.5px),radial-gradient(circle at 24% 176px,#FFF9E6 58px,rgba(255,249,230,0) 59.5px),radial-gradient(circle at 42% 150px,#FFF9E6 76px,rgba(255,249,230,0) 77.5px),radial-gradient(circle at 60% 182px,#FFF9E6 60px,rgba(255,249,230,0) 61.5px),radial-gradient(circle at 78% 154px,#FFF9E6 72px,rgba(255,249,230,0) 73.5px),radial-gradient(circle at 95% 176px,#FFF9E6 64px,rgba(255,249,230,0) 65.5px),linear-gradient(180deg,#FFF9E6 0,#FFF9E6 150px,rgba(255,249,230,.82) 210px,rgba(255,249,230,.4) 290px,rgba(255,249,230,0) 380px)}
+.mist span{position:absolute;left:50%;top:112px;transform:translateX(-50%);white-space:nowrap;padding:.55em 1.15em .45em;border-radius:2em;background:#fff;color:#C98A2B;font-size:14px;line-height:1;box-shadow:0 3px 0 #F1DDB4}
 .nd .pin,.nd .pin.l,.nd .pin.r{left:50%;right:auto;top:-46px;height:30px;padding:0 12px;border-radius:15px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.34));transform:translateX(-50%);transform-origin:50% 120%;line-height:31px;animation:pinJ 1.25s infinite}
 @keyframes pinJ{0%,100%{transform:translateX(-50%) scale(1.12,.86);animation-timing-function:cubic-bezier(.2,.7,.4,1)}32%{transform:translateX(-50%) translateY(-9px) scale(.93,1.1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}60%{transform:translateX(-50%) scale(1.12,.86)}72%{transform:translateX(-50%) translateY(-2px) scale(.97,1.04)}84%{transform:translateX(-50%) scale(1.04,.96)}92%{transform:translateX(-50%) scale(1,1)}}
 .nd .pin::after,.nd .pin.l::after,.nd .pin.r::after{left:50%;right:auto;top:auto;bottom:-5px;width:12px;height:12px;margin:0 0 0 -6px;background:#fff;border-radius:2px;transform:rotate(45deg);z-index:0}
@@ -1084,6 +1086,7 @@ function buildMap(){
     const ss = lock ? '' : `<span class="ss">${[0,1,2].map(j => `<i class="${j < st ? '' : 'off'}">${ic('star')}</i>`).join('')}</span>`;
     h += `<button class="nd${lock ? ' lock' : ''}${cur ? ' cur' : ''}" data-lv="${i}" aria-label="Level ${i}" style="left:${x}px;top:${y}px"><span class="cap"><span class="n" style="transform:translateX(${(-numDx(String(i))).toFixed(2)}px)">${i}</span></span>${gb}${ss}${cur ? `<span class="pin ${x > cx0 ? 'l' : 'r'}">여기!</span>` : ''}</button>`;
   }
+  h += `<div class="mist"><span>길은 계속 이어져요</span></div>`;   // 맨 위: 길과 마지막 발판들이 구름 속으로 사라지며 이어지는 느낌
   mIn.innerHTML = h;
   $('#mStar').textContent = Object.values(S.stars).reduce((a, b) => a + b, 0); $('#mCoin').textContent = S.coins;
 }
