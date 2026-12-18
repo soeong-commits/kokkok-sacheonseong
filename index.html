@@ -295,7 +295,7 @@ body.map #app{visibility:hidden}
 }
 .nd:active .cap{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 #3F9E2C,0 0 0 4px #fff,0 1px 0 4px #DDE3EC,0 6px 6px rgba(140,70,0,.38)}
 .nd.lock .cap{background:linear-gradient(180deg,#C9D6E6,#9DB0C6);text-shadow:0 2px 0 rgba(60,82,110,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -7px 0 #7389A3,0 0 0 4px #fff,0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.3)}
-.nd.cur .cap{background:linear-gradient(180deg,#FF9A72,#EE5A5E);text-shadow:0 2px 0 rgba(150,30,45,.6);animation:cur3 .7s infinite alternate ease-in-out}
+.nd.cur .cap{background:linear-gradient(180deg,#FF9A72,#EE5A5E);text-shadow:0 2px 0 rgba(150,30,45,.6);animation:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 0 #B93045,0 0 0 4px #fff,0 0 0 7px #FFE25A,0 0 14px 8px rgba(255,236,110,.8),0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.38)}
 @keyframes cur3{
   from{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 0 #B93045,0 0 0 4px #fff,0 0 0 7px #FFE25A,0 0 12px 8px rgba(255,236,110,.75),0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.38)}
   to{transform:translateY(-4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 0 #B93045,0 0 0 4px #fff,0 0 0 9px #FFE25A,0 0 26px 14px rgba(255,244,140,1),0 9px 0 4px #DDE3EC,0 18px 12px rgba(140,70,0,.38)}
@@ -329,7 +329,8 @@ body.map #app{visibility:hidden}
 
 /* ── '여기!' 말풍선: 지금 단계를 맨 위 레이어로 올리고, 버튼 위에 꼬리까지 한 덩어리인 흰 말풍선 ── */
 .nd.cur{z-index:30}
-.nd .pin,.nd .pin.l,.nd .pin.r{left:50%;right:auto;top:-46px;height:30px;padding:0 12px;border-radius:15px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.34));transform:translateX(-50%);line-height:31px;animation:pin .6s infinite alternate ease-in-out}
+.nd .pin,.nd .pin.l,.nd .pin.r{left:50%;right:auto;top:-46px;height:30px;padding:0 12px;border-radius:15px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.34));transform:translateX(-50%);transform-origin:50% 120%;line-height:31px;animation:pinJ 1.25s infinite}
+@keyframes pinJ{0%,100%{transform:translateX(-50%) scale(1.12,.86);animation-timing-function:cubic-bezier(.2,.7,.4,1)}32%{transform:translateX(-50%) translateY(-9px) scale(.93,1.1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}60%{transform:translateX(-50%) scale(1.12,.86)}72%{transform:translateX(-50%) translateY(-2px) scale(.97,1.04)}84%{transform:translateX(-50%) scale(1.04,.96)}92%{transform:translateX(-50%) scale(1,1)}}
 .nd .pin::after,.nd .pin.l::after,.nd .pin.r::after{left:50%;right:auto;top:auto;bottom:-5px;width:12px;height:12px;margin:0 0 0 -6px;background:#fff;border-radius:2px;transform:rotate(45deg);z-index:0}
 
 /* ── 단계 숫자: 버튼 윗면(아래 두께 7px 제외)의 정가운데. 세로는 서체 치우침만큼 내리고, 가로는 숫자마다 잰 값으로 옮겨요 ── */
