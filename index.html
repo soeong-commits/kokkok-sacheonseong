@@ -71,13 +71,14 @@ img{pointer-events:none;-webkit-user-drag:none}
 #timer.low .ic{animation:ring .25s infinite alternate}
 #timer.hit{animation:thit .42s}
 #timer.hit #time{color:#FF8A7A}
-#timer.gain{animation:tgain .44s cubic-bezier(.3,1.6,.5,1)}
-#timer.gain #time{color:#C9FF9A}
-@keyframes tgain{30%{transform:scale(1.045,1.09)}60%{transform:scale(.985,.97)}}
+#coins.gain{animation:tgain .44s cubic-bezier(.3,1.6,.5,1)}
+#coins.gain .num{color:#FFE566}
+@keyframes tgain{30%{transform:scale(1.14,1.18)}60%{transform:scale(.96,.94)}}
 .float.combo{z-index:12;display:flex;align-items:center;gap:5px;font-size:27px;color:#FFE94A;text-shadow:2px 0px 0 #14456E,-2px 0px 0 #14456E,0px 2px 0 #14456E,0px -2px 0 #14456E,1.5px 1.5px 0 #14456E,-1.5px 1.5px 0 #14456E,1.5px -1.5px 0 #14456E,-1.5px -1.5px 0 #14456E,0 4.5px 0 #14456E,0 0 16px rgba(255,226,70,.9);animation:comboUp 1.05s forwards}
 .float.combo b{font-size:1.5em;font-weight:inherit;letter-spacing:-1px}
 .float.combo i{font-style:normal}
-.float.combo small{font-size:.52em;color:#fff;background:linear-gradient(180deg,var(--green1),var(--green2));border-radius:11px;padding:.42em .7em .3em;line-height:1;text-shadow:0 1px 0 rgba(30,110,20,.6);box-shadow:0 2px 0 var(--green-d)}
+.float.combo small{display:flex;align-items:center;gap:.2em;font-size:.6em;color:#fff;background:linear-gradient(180deg,#FFB93C,#F08A12);border-radius:1em;padding:.22em .62em .16em .26em;line-height:1;text-shadow:0 1.5px 0 rgba(150,70,0,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2.5px 0 #B9610A}
+.float.combo small img{width:1.25em;height:1.25em;display:block;margin-top:-.08em}
 .float.combo.c2{color:#FFC23C;text-shadow:2px 0px 0 #8A3A06,-2px 0px 0 #8A3A06,0px 2px 0 #8A3A06,0px -2px 0 #8A3A06,1.5px 1.5px 0 #8A3A06,-1.5px 1.5px 0 #8A3A06,1.5px -1.5px 0 #8A3A06,-1.5px -1.5px 0 #8A3A06,0 4.5px 0 #8A3A06,0 0 18px rgba(255,170,40,.95)}
 .float.combo.c3{color:#FFD9E4;text-shadow:2px 0px 0 #C2185B,-2px 0px 0 #C2185B,0px 2px 0 #C2185B,0px -2px 0 #C2185B,1.5px 1.5px 0 #C2185B,-1.5px 1.5px 0 #C2185B,1.5px -1.5px 0 #C2185B,-1.5px -1.5px 0 #C2185B,0 4.5px 0 #C2185B,0 0 20px rgba(255,110,160,1)}
 @keyframes comboUp{
@@ -547,10 +548,9 @@ function tone(f, t = .09, type = 'sine', v = .12, when = 0){ sfx(t0 => voice(sfx
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760];   // 콤보가 이어질수록 한 음씩 올라가요
 const snd = {
   pick: () => sfx(t => { voice(sfxBus, 900, t, .07, 'triangle', .12, {f2:1350, ft:.05}); noise(sfxBus, t, .018, .05, 'highpass', 5200); }),
-  match: n => sfx(t => { const f = PENTA[Math.min(Math.max(n, 1) - 1, PENTA.length - 1)];
-    noise(sfxBus, t, .055, .24, 'bandpass', 1900, .8); voice(sfxBus, 300, t, .1, 'sine', .26, {f2:950, ft:.075});                       // 뽁!
-    voice(sfxBus, f, t + .03, .24, 'triangle', .17); voice(sfxBus, f * 2, t + .03, .16, 'sine', .055); voice(sfxBus, f * 1.5, t + .1, .28, 'triangle', .11);   // 딩-동
-    voice(sfxBus, f * 4, t + .17, .14, 'sine', .03); noise(sfxBus, t + .1, .12, .03, 'highpass', 7000); }),                               // 반짝
+  match: n => sfx(t => { const f = PENTA[Math.min(Math.max(n, 1) - 1, 5)] * .75;
+    noise(sfxBus, t, .04, .09, 'lowpass', 900); voice(sfxBus, 260, t, .09, 'sine', .22, {f2:620, ft:.06});          // 폭(둥글게)
+    voice(sfxBus, f, t + .03, .2, 'sine', .13); voice(sfxBus, f * 1.5, t + .09, .22, 'sine', .075); }),             // 딩-동(부드럽게)
   no: () => sfx(t => { voice(sfxBus, 230, t, .12, 'triangle', .16, {f2:160}); voice(sfxBus, 172, t + .1, .2, 'triangle', .16, {f2:108}); noise(sfxBus, t, .05, .09, 'lowpass', 600); }),
   land: p => sfx(t => { voice(sfxBus, 300, t, .09, 'sine', .2 * p, {f2:620, ft:.055}); voice(sfxBus, 620, t + .055, .16, 'sine', .13 * p, {f2:430, ft:.12}); voice(sfxBus, 1240, t + .01, .06, 'triangle', .035 * p); noise(sfxBus, t, .025, .05 * p, 'bandpass', 2400, 1.2); }),   // 통! (위로 튀었다 가라앉는 음)
   mix: () => sfx(t => { noise(sfxBus, t, .36, .16, 'bandpass', 500, 1.2, 3400); [0,1,2,3,4].forEach(i => voice(sfxBus, PENTA[i + 2], t + .05 + i * .045, .09, 'triangle', .075)); }),
@@ -813,8 +813,8 @@ function match(a, b, path){
   G.combo = now - G.lastAt < 2600 ? G.combo + 1 : 1; G.lastAt = now;
   snd.match(G.combo);
   if (G.combo >= 2) {
-    G.time = Math.min(G.total, G.time + 1000);
-    comboFx(G.combo, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
+    const cg = Math.min(G.combo, COMBO_MAX); S.coins += cg; save();
+    comboFx(G.combo, cg, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
   }
   if (navigator.vibrate) { try { navigator.vibrate([14, 30, 22]); } catch(e){} }
   hud();
@@ -865,15 +865,16 @@ function burst(p){
   }
 }
 // 콤보: 크게 튀어나오는 숫자 + 퍼지는 고리 + 타이머가 초록으로 통. 콤보가 이어질수록 더 크고 뜨거운 색이 돼요.
-function comboFx(n, x, y){
+const COMBO_MAX = 10;
+function comboFx(n, cg, x, y){
   const W = G.C * G.w, cs = 1 + Math.min(n - 2, 6) * 0.075, mg = Math.min(W / 2, 112 * cs * 1.1); x = Math.max(mg, Math.min(W - mg, x)); y = Math.max(G.hh * 0.9, y);   // 커진 글자가 판 밖으로 잘리지 않게
   board.querySelectorAll('.float.combo').forEach(o => o.remove());   // 빠르게 이어 칠 때 글자가 겹쳐 쌓이지 않게
   const f = document.createElement('div'); f.className = 'float combo ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
-  f.innerHTML = `<b>×${n}</b><i>콤보</i><small>+1초</small>`;
+  f.innerHTML = `<b>×${n}</b><i>콤보</i><small>${ic('coin')}+${cg}</small>`;
   const r = document.createElement('div'); r.className = 'cring ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
   for (const o of [f, r]) { o.style.setProperty('--x', x + 'px'); o.style.setProperty('--y', y + 'px'); o.style.setProperty('--cs', cs.toFixed(3)); board.appendChild(o); }
   setTimeout(() => f.remove(), 1080); setTimeout(() => r.remove(), 480);
-  const tm = $('#timer'); tm.classList.remove('gain'); void tm.offsetWidth; tm.classList.add('gain'); setTimeout(() => tm.classList.remove('gain'), 460);
+  const tm = $('#coins'); tm.classList.remove('gain'); void tm.offsetWidth; tm.classList.add('gain'); setTimeout(() => tm.classList.remove('gain'), 460);
 }
 function floatText(t, x, y, color){
   const f = document.createElement('div'); f.className = 'float'; f.textContent = t; if (color) f.classList.add(color);
