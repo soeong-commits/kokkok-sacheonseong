@@ -420,21 +420,22 @@ const snd = {
 };
 
 // ── 그림: 에셋 파일이 있으면 그림으로, 없으면 이모지로 ──
+const AV = '?v=12';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
 let ART = false;
-const face = t => ART ? `<img src="assets/t-${NAMES[t]}.webp" alt="" draggable="false">` : `<span class="em">${EMOJI[t]}</span>`;
+const face = t => ART ? `<img src="assets/t-${NAMES[t]}.webp${AV}" alt="" draggable="false">` : `<span class="em">${EMOJI[t]}</span>`;
 function probeArt(){
   return new Promise(res => {
     const im = new Image();
     im.onload = () => res(true); im.onerror = () => res(false);
-    im.src = 'assets/t-' + NAMES[0] + '.webp';
+    im.src = 'assets/t-' + NAMES[0] + '.webp' + AV;
     setTimeout(() => res(false), 2500);
   });
 }
 function applyArt(){
   $('#floor').classList.add('art');
-  document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = `<img src="assets/${el.dataset.ic}.webp" alt="">`; });
+  document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = `<img src="assets/${el.dataset.ic}.webp${AV}" alt="">`; });
 }
-const ic = n => ART ? `<img src="assets/${n}.webp" alt="">` : ({star:'⭐', coin:'🪙', clock:'⏱️', lock:'🔒'})[n];
+const ic = n => ART ? `<img src="assets/${n}.webp${AV}" alt="">` : ({star:'⭐', coin:'🪙', clock:'⏱️', lock:'🔒'})[n];
 
 // ── 판 상태 ──
 const board = $('#board'), fx = $('#fx');
@@ -549,7 +550,7 @@ let eduT = 0;
 const VEC = {down:[0,1], up:[0,-1], left:[-1,0], right:[1,0]};
 function edu(mode){
   const ed = $('#edu'), [ax, ay] = VEC[mode], gv = GRAV[mode];
-  ed.querySelector('.ar').innerHTML = ART ? '<img src="assets/g-arrow.webp" alt="">' : arrow(0, '#FCC418');
+  ed.querySelector('.ar').innerHTML = ART ? `<img src="assets/g-arrow.webp${AV}" alt="">` : arrow(0, '#FCC418');
   const ai = ed.querySelector('.ar img'); if (ai) ai.onerror = () => { ed.querySelector('.ar').innerHTML = arrow(0, '#FCC418'); };
   ed.querySelector('.cap').textContent = gv.n;
   ed.style.setProperty('--rot', gv.rot + 'deg'); ed.style.setProperty('--ax', ax); ed.style.setProperty('--ay', ay);
@@ -871,7 +872,7 @@ function buildMap(){
   let h = g;
   for (const q of props) if (q.plot) h += `<span class="plot" style="left:${q.x}px;top:${q.y - 6}px;width:${q.w * 1.7}px;height:${q.w * 0.8}px"></span>`;
   for (const q of props) { const sw = q.w * (q.k.includes('tree') ? 0.46 : 0.82); h += `<span class="sh" style="left:${q.x}px;top:${q.y}px;width:${sw}px;height:${Math.max(8, sw * 0.22)}px"></span>`; }
-  for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'j-chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.95}px">+${CHEST}${ic('coin')}</span>`; }
+  for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'j-chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.95}px">+${CHEST}${ic('coin')}</span>`; }
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
     const gb = def.g === 'none' ? '' : `<span class="gb">${arrow(GRAV[def.g].rot, '#fff')}</span>`;
