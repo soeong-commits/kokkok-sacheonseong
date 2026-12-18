@@ -141,11 +141,11 @@ img{pointer-events:none;-webkit-user-drag:none}
 #edu.on{animation:eduIn 1.9s forwards}
 #edu .ar{position:absolute;left:-60px;top:-60px;width:120px;height:120px;display:grid;place-items:center;filter:drop-shadow(0 6px 6px rgba(10,45,95,.4))}
 #edu .ar>*{width:120px;height:120px;object-fit:contain;transform:rotate(var(--rot))}
-#edu.on .ar{animation:eduGo .52s 3 cubic-bezier(.5,0,.9,.6) .15s both}
+#edu.on .ar{animation:eduGo .56s 3 ease-out .15s both}
 #edu .cap{position:absolute;left:0;top:78px;transform:translateX(-50%);white-space:nowrap;height:36px;padding:0 18px;border-radius:18px;background:rgba(255,255,255,.92);font-size:15px;line-height:35px;color:var(--ink);box-shadow:0 4px 8px rgba(10,45,95,.3)}
 #edu.up .cap{top:-114px}
-@keyframes eduIn{0%{opacity:0;transform:scale(.5)}10%{opacity:1;transform:scale(1.08)}16%{transform:scale(1)}86%{opacity:1}100%{opacity:0;transform:scale(1)}}
-@keyframes eduGo{0%{transform:translate(calc(var(--ax) * -26px),calc(var(--ay) * -26px))}70%{transform:translate(calc(var(--ax) * 30px),calc(var(--ay) * 30px))}85%{transform:translate(calc(var(--ax) * 22px),calc(var(--ay) * 22px)) scale(calc(1 + var(--sx) * .12),calc(1 + var(--sy) * .12))}100%{transform:translate(calc(var(--ax) * 30px),calc(var(--ay) * 30px))}}
+@keyframes eduIn{0%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:scale(1.2)}13%{transform:scale(.92)}18%{transform:scale(1.05)}23%{transform:scale(1)}86%{opacity:1;transform:scale(1)}93%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(.6)}}
+@keyframes eduGo{0%{transform:translate(calc(var(--ax) * -24px),calc(var(--ay) * -24px)) scale(calc(1 + var(--sx) * 0.2),calc(1 + var(--sy) * 0.2));animation-timing-function:cubic-bezier(.5,0,.8,.5)}36%{transform:translate(calc(var(--ax) * 12px),calc(var(--ay) * 12px)) scale(calc(1 + var(--sx) * -0.24),calc(1 + var(--sy) * -0.24));animation-timing-function:cubic-bezier(.2,.6,.4,1)}54%{transform:translate(calc(var(--ax) * 32px),calc(var(--ay) * 32px)) scale(calc(1 + var(--sx) * 0.32),calc(1 + var(--sy) * 0.32));animation-timing-function:ease-out}68%{transform:translate(calc(var(--ax) * 23px),calc(var(--ay) * 23px)) scale(calc(1 + var(--sx) * -0.14),calc(1 + var(--sy) * -0.14));animation-timing-function:ease-in-out}80%{transform:translate(calc(var(--ax) * 30px),calc(var(--ay) * 30px)) scale(calc(1 + var(--sx) * 0.1),calc(1 + var(--sy) * 0.1));animation-timing-function:ease-in-out}91%{transform:translate(calc(var(--ax) * 27.5px),calc(var(--ay) * 27.5px)) scale(calc(1 + var(--sx) * -0.04),calc(1 + var(--sy) * -0.04));animation-timing-function:ease-in-out}100%{transform:translate(calc(var(--ax) * 29px),calc(var(--ay) * 29px)) scale(calc(1 + var(--sx) * 0),calc(1 + var(--sy) * 0))}}
 
 /* ── 아래 도우미: 둥근 하늘색 버튼 셋 ── */
 #tools{flex:none;display:flex;justify-content:center;gap:clamp(22px,9vw,46px);padding:4px 0 calc(env(safe-area-inset-bottom) + 12px)}
@@ -272,6 +272,11 @@ body.map #app{visibility:hidden}
 .chip .num,#time{padding-top:.1em}
 .chip small{padding-top:.04em}
 .tool .cnt{line-height:27px}
+.tool .cnt.buy{width:28px;min-width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:0}
+.cnt .pl{position:relative;display:block;width:17px;height:17px;filter:drop-shadow(0 1.5px 0 rgba(30,110,20,.55))}
+.cnt .pl::before,.cnt .pl::after{content:"";position:absolute;background:#fff;border-radius:3px}
+.cnt .pl::before{left:0;right:0;top:6px;height:5px}
+.cnt .pl::after{top:0;bottom:0;left:6px;width:5px}
 .sheet .ttl{line-height:50px}
 .btn{padding-top:3px}
 .row2 .btn{padding-top:1.5px}
@@ -697,8 +702,8 @@ function edu(mode){
   ed.style.setProperty('--rot', gv.rot + 'deg'); ed.style.setProperty('--ax', ax); ed.style.setProperty('--ay', ay);
   ed.style.setProperty('--sx', Math.abs(ay) - Math.abs(ax)); ed.style.setProperty('--sy', Math.abs(ax) - Math.abs(ay));
   ed.className = mode === 'down' ? 'up' : ''; void ed.offsetWidth; ed.classList.add('on');
-  if (board.animate) { const k = []; for (let i = 0; i < 3; i++) k.push({transform:'translate(0,0)', offset:i / 3 * 0.82 + 0.08}, {transform:`translate(${ax * 9}px,${ay * 9}px)`, offset:(i + 0.7) / 3 * 0.82 + 0.08, easing:'ease-out'}); k.unshift({transform:'translate(0,0)', offset:0}); k.push({transform:'translate(0,0)', offset:1}); board.animate(k, {duration:1900}); }
-  [0, 1, 2].forEach(i => setTimeout(() => { if (!G.over) tone(150, .09, 'sine', .1); }, 150 + 520 * i + 360));
+  if (board.animate) { const k = []; const T0 = 150 / 1900, TC = 560 / 1900, at = (i, f) => T0 + (i + f) * TC, mv = d => ({transform:`translate(${ax * d}px,${ay * d}px)`}); for (let i = 0; i < 3; i++) k.push({...mv(0), offset:at(i, 0.4), easing:'ease-out'}, {...mv(11), offset:at(i, 0.56), easing:'ease-in-out'}, {...mv(-3.5), offset:at(i, 0.72), easing:'ease-in-out'}, {...mv(1.5), offset:at(i, 0.86), easing:'ease-in-out'}, {...mv(0), offset:at(i, 0.97)}); k.unshift({transform:'translate(0,0)', offset:0}); k.push({transform:'translate(0,0)', offset:1}); board.animate(k, {duration:1900}); }
+  [0, 1, 2].forEach(i => setTimeout(() => { if (!G.over) snd.land(.7 + i * .12); }, 150 + 560 * i + 300));   // 둔탁한 '둥' 대신 착지와 같은 '통!'
 }
 
 // ── HUD ──
@@ -709,7 +714,7 @@ function hud(){
   for (const k of ['undo','shuffle','hint']) {
     const b = $('#t' + k[0].toUpperCase() + k.slice(1)), c = b.querySelector('.cnt');
     if (S[k] > 0) { c.className = 'cnt'; c.textContent = S[k]; }
-    else { c.className = 'cnt buy'; c.innerHTML = '+'; }
+    else { c.className = 'cnt buy'; c.innerHTML = '<b class="pl"></b>'; }
     b.classList.toggle('dim', k === 'undo' && !G.undo.length);
   }
   clock();
