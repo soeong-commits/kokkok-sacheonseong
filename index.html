@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#A0D43C">
 <title>콕콕 사천성</title>
+<link rel="icon" href="assets/t-strawberry.webp">
 <link rel="preload" href="assets/fonts/TmoneyRoundWindExtraBold.woff" as="font" type="font/woff" crossorigin>
 <style>
 :root{--tufts:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='300'><g fill='%2390C038'><path transform='translate(22 40) scale(1)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(150 18) scale(0.8)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(208 112) scale(1.1)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(70 150) scale(0.9)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(126 236) scale(1)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(18 258) scale(0.8)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(232 262) scale(0.9)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/><path transform='translate(104 84) scale(0.7)' d='M0 12Q1 3 5 9Q8 -2 11 8Q15 2 16 12Z'/></g><g fill='%23F3FAD9'><circle cx='54' cy='96' r='2.6'/><circle cx='62' cy='102' r='2'/><circle cx='186' cy='60' r='2.4'/><circle cx='194' cy='196' r='2.6'/><circle cx='202' cy='203' r='2'/><circle cx='30' cy='196' r='2.2'/><circle cx='140' cy='150' r='2'/></g><g fill='%23FFE45A'><circle cx='240' cy='30' r='2.2'/><circle cx='96' cy='270' r='2.2'/><circle cx='170' cy='286' r='2.2'/></g></svg>")}
@@ -43,7 +44,7 @@ img{pointer-events:none;-webkit-user-drag:none}
 #hud{flex:none;display:flex;flex-direction:column;gap:9px}
 .row{display:flex;align-items:center;gap:8px}
 .sp{flex:1}
-.chip,#timer,#note,.tag,.reward{
+.chip,#timer,.tag,.reward{
   background:linear-gradient(180deg,var(--navy1),var(--navy2));color:#FFF8E6;text-shadow:var(--ts);
   box-shadow:inset 0 0 0 2px var(--rim),inset 0 4px 5px rgba(0,25,55,.35),0 3px 6px rgba(10,45,95,.3);
 }
@@ -78,9 +79,6 @@ img{pointer-events:none;-webkit-user-drag:none}
 #bar .st{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;display:grid;place-items:center;font-size:18px;transition:filter .3s,transform .3s}
 #bar .st img{width:28px;height:28px;object-fit:contain}
 #bar .st.off{filter:grayscale(1) brightness(.6);transform:scale(.82)}
-#note{display:flex;align-items:center;gap:7px;align-self:flex-start;height:30px;padding:0 13px 0 5px;border-radius:15px;font-size:13px;visibility:hidden}
-#grav{width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#B7E7FF,#58AEEC);display:grid;place-items:center;flex:none}
-#grav svg{width:15px;height:15px}
 #warn{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;box-shadow:inset 0 0 40px 6px rgba(255,70,70,.7)}
 #warn.on{animation:warn .5s infinite alternate}
 @keyframes warn{from{opacity:.2}to{opacity:.95}}
@@ -268,13 +266,9 @@ body.map #app{visibility:hidden}
   #stage{margin:5px 0}
 }
 
-/* ── 쏠림 안내 문구: 상자 없이 가운데, 풀밭 위에서도 읽히게 짙은 초록 그림자 ── */
-#note{align-self:center;height:auto;padding:2px 0 0;border-radius:0;background:none;box-shadow:none;gap:7px;font-size:15px;color:#fff;text-shadow:0 1.5px 0 rgba(26,80,4,.85),0 0 5px rgba(26,80,4,.65),0 0 12px rgba(26,80,4,.4)}
-#grav{width:22px;height:22px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 2px 0 var(--sky-dd),0 4px 5px rgba(20,70,0,.3)}
 /* ── 티머니 둥근바람 세로 보정: 이 서체는 글자가 줄 상자 가운데보다 0.035~0.05em 위에 있어서, 상자 안 글자를 그만큼 내려요 ── */
 .chip .num,#time{padding-top:.1em}
 .chip small{padding-top:.04em}
-#gravT{padding-top:.08em}
 .tool .cnt{line-height:27px}
 .sheet .ttl{line-height:50px}
 .btn{padding-top:3px}
@@ -306,6 +300,19 @@ body.map #app{visibility:hidden}
 .nd .ss i.off{filter:grayscale(1) brightness(1.7) drop-shadow(0 2px 1px rgba(140,70,0,.3))}
 .nd .gb{right:-6px;top:-12px;width:27px;height:27px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 0 0 2.5px #fff,0 4px 4px rgba(10,45,95,.3)}
 .nd .pin{top:-58px}
+
+/* ── 타격감 ── */
+.tile.pop .tf{animation:pop2 .38s forwards cubic-bezier(.2,.9,.3,1)}
+@keyframes pop2{0%{transform:scale(1);filter:brightness(1)}16%{transform:scale(1.34) rotate(-5deg);filter:brightness(2) saturate(1.2)}36%{transform:scale(1.16) rotate(4deg);filter:brightness(1.35);opacity:1}100%{transform:scale(.08) rotate(26deg);filter:brightness(1.2);opacity:0}}
+.tile.sel .tf{animation:selpop .24s cubic-bezier(.3,1.9,.5,1)}
+@keyframes selpop{from{transform:translateY(1px) scale(.9)}}
+.ring{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px;border-radius:50%;border:4px solid #fff;z-index:9;pointer-events:none;box-shadow:0 0 10px 2px rgba(255,236,120,.9),inset 0 0 6px rgba(255,236,120,.8);animation:ringx .44s forwards cubic-bezier(.1,.7,.3,1)}
+@keyframes ringx{from{transform:translate(var(--x),var(--y)) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(var(--s));opacity:0;border-width:.6px}}
+.bit{position:absolute;left:0;top:0;margin:-4px;border-radius:2.5px;z-index:9;pointer-events:none;animation:bit .66s forwards cubic-bezier(.15,.7,.3,1)}
+@keyframes bit{0%{transform:translate(var(--x0),var(--y0)) scale(.3) rotate(0);opacity:1}72%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1) rotate(var(--r));opacity:0}}
+.tile.fall .tf{transform:scale(var(--fx),var(--fy));transition:transform .1s ease-in}
+.dust{width:15px;height:15px;margin:-7.5px}
+.link{display:block;margin:12px auto 0;font-size:13px;color:var(--ink-l);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -324,7 +331,6 @@ body.map #app{visibility:hidden}
         <div id="bar"><div class="fill" id="fill"></div><span class="st" style="left:6%" data-ic="star">⭐</span><span class="st" style="left:30%" data-ic="star">⭐</span><span class="st" style="left:55%" data-ic="star">⭐</span></div>
       </div>
     </div>
-    <div id="note"><span id="grav"><svg viewBox="0 0 24 24"><g id="gArrow"></g></svg></span><span id="gravT"></span></div>
   </header>
 
   <main id="stage">
@@ -390,34 +396,88 @@ const COST = 20, MORE_COST = 30, MORE_SEC = 30, CHEST = 30, PENALTY = 3;   // PE
 
 // ── 저장 ──
 const KEY = 'kokkok-sacheonseong-v1';
-let S = {level:1, max:0, coins:0, undo:5, shuffle:3, hint:3, mute:false, seen:false, stars:{}};
+let S = {level:1, max:0, coins:0, undo:5, shuffle:3, hint:3, mute:false, music:true, seen:false, stars:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 const qs = new URLSearchParams(location.search);
 if (!S.max) S.max = S.level || 1;
 if (qs.get('lv')) { S.level = Math.max(1, +qs.get('lv') || 1); S.max = Math.max(S.max, S.level); }
 
-// ── 소리 ──
-let AC = null;
-function tone(f, t = .09, type = 'sine', v = .12, when = 0){
-  if (S.mute) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
-    const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + when;
-    o.type = type; o.frequency.setValueAtTime(f, t0);
-    g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + t);
-    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + t + .02);
-  } catch(e){}
+// ── 소리 ── 효과음과 배경음악을 모두 WebAudio 로 그 자리에서 합성해요(파일 없음).
+let AC = null, sfxBus = null, musicBus = null, noiseBuf = null;
+function audio(){
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; }
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(AC.destination);
+    sfxBus = AC.createGain(); sfxBus.gain.value = .9; sfxBus.connect(comp);
+    musicBus = AC.createGain(); musicBus.gain.value = .0001; musicBus.connect(comp);
+    const n = AC.sampleRate; noiseBuf = AC.createBuffer(1, n, n); const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
 }
+// 한 음: 빠르게 올라왔다 사그라드는 소리. o.f2 를 주면 음높이가 미끄러져요.
+function voice(bus, f, t0, dur, type = 'sine', vol = .1, o = {}){
+  const osc = AC.createOscillator(), g = AC.createGain(); osc.type = type; osc.frequency.setValueAtTime(f, t0);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t0 + (o.ft || dur));
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  osc.connect(g).connect(bus); osc.start(t0); osc.stop(t0 + dur + .03);
+}
+// 잡음 한 줌(뽁·쓱·쿵의 질감)
+function noise(bus, t0, dur, vol, type = 'bandpass', freq = 1500, q = 1, f2){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(freq, t0); fl.Q.value = q;
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(fl).connect(g).connect(bus); s.start(t0, Math.random() * .5); s.stop(t0 + dur + .03);
+}
+const sfx = fn => { if (S.mute) return; const ac = audio(); if (!ac) return; try { fn(ac.currentTime + .004); } catch(e){} };
+function tone(f, t = .09, type = 'sine', v = .12, when = 0){ sfx(t0 => voice(sfxBus, f, t0 + when, t, type, v)); }
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1568, 1760];   // 콤보가 이어질수록 한 음씩 올라가요
 const snd = {
-  pick: () => tone(660, .06, 'triangle'),
-  match: n => { const b = 520 * Math.pow(1.06, Math.min(n, 10)); tone(b, .1, 'triangle', .14); tone(b * 1.5, .16, 'triangle', .12, .07); },
-  no: () => { tone(190, .12, 'square', .06); tone(150, .14, 'square', .06, .08); },
-  mix: () => { [440,550,660,880].forEach((f,i) => tone(f, .07, 'triangle', .09, i * .05)); },
-  win: () => { [523,659,784,1047].forEach((f,i) => tone(f, .22, 'triangle', .13, i * .12)); },
-  lose: () => { [392,330,262].forEach((f,i) => tone(f, .28, 'sine', .13, i * .18)); },
+  pick: () => sfx(t => { voice(sfxBus, 900, t, .07, 'triangle', .12, {f2:1350, ft:.05}); noise(sfxBus, t, .018, .05, 'highpass', 5200); }),
+  match: n => sfx(t => { const f = PENTA[Math.min(Math.max(n, 1) - 1, PENTA.length - 1)];
+    noise(sfxBus, t, .055, .24, 'bandpass', 1900, .8); voice(sfxBus, 300, t, .1, 'sine', .26, {f2:950, ft:.075});                       // 뽁!
+    voice(sfxBus, f, t + .03, .24, 'triangle', .17); voice(sfxBus, f * 2, t + .03, .16, 'sine', .055); voice(sfxBus, f * 1.5, t + .1, .28, 'triangle', .11);   // 딩-동
+    voice(sfxBus, f * 4, t + .17, .14, 'sine', .03); noise(sfxBus, t + .1, .12, .03, 'highpass', 7000); }),                               // 반짝
+  no: () => sfx(t => { voice(sfxBus, 230, t, .12, 'triangle', .16, {f2:160}); voice(sfxBus, 172, t + .1, .2, 'triangle', .16, {f2:108}); noise(sfxBus, t, .05, .09, 'lowpass', 600); }),
+  land: p => sfx(t => { voice(sfxBus, 155, t, .17, 'sine', .36 * p, {f2:46, ft:.12}); noise(sfxBus, t, .07, .2 * p, 'lowpass', 900, .7); noise(sfxBus, t, .03, .06 * p, 'highpass', 3500); }),
+  mix: () => sfx(t => { noise(sfxBus, t, .36, .16, 'bandpass', 500, 1.2, 3400); [0,1,2,3,4].forEach(i => voice(sfxBus, PENTA[i + 2], t + .05 + i * .045, .09, 'triangle', .075)); }),
+  hint: () => sfx(t => { [5,7,8,9].forEach((k, i) => voice(sfxBus, PENTA[k], t + i * .06, .24, 'sine', .085)); noise(sfxBus, t + .1, .2, .025, 'highpass', 8000); }),
+  click: () => sfx(t => { voice(sfxBus, 720, t, .05, 'triangle', .1, {f2:520}); noise(sfxBus, t, .012, .04, 'highpass', 4000); }),
+  star: i => sfx(t => { const f = [1046.5, 1318.5, 1568][i] || 1568; voice(sfxBus, f, t, .4, 'triangle', .13); voice(sfxBus, f * 2, t + .02, .3, 'sine', .05); noise(sfxBus, t, .08, .03, 'highpass', 7000); }),
+  win: () => sfx(t => { duck(1.6); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { voice(sfxBus, f, t + i * .11, .3, 'triangle', .16); voice(sfxBus, f / 2, t + i * .11, .3, 'sine', .08); });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(f => voice(sfxBus, f, t + .5, 1, 'triangle', .07)); noise(sfxBus, t + .5, .5, .05, 'highpass', 6000); }),
+  lose: () => sfx(t => { duck(1.4); [392, 349.23, 293.66, 261.63].forEach((f, i) => voice(sfxBus, f, t + i * .17, .34, 'triangle', .15, {f2:f * .94})); }),
+  tick: () => sfx(t => voice(sfxBus, 1500, t, .04, 'square', .04)),
 };
+// ── 배경음악: 경쾌한 16마디 반복(다장조, 112bpm). 통통 튀는 선율 + 뒷박 화음 + 베이스 + 가벼운 북 ──
+const mf = m => 440 * Math.pow(2, (m - 69) / 12), EIGHTH = 60 / 112 / 2;
+const CHORD = [[48,[64,67,72]], [48,[64,67,72]], [45,[64,69,72]], [45,[64,69,72]], [41,[65,69,72]], [41,[65,69,72]], [43,[62,67,71]], [43,[62,67,71]]];
+const MEL = [
+  [76,79,84,79, 76,79,0,0], [74,76,79,76, 72,0,76,0], [72,76,81,76, 72,76,0,0], [71,72,76,72, 69,0,72,0],
+  [69,72,77,72, 81,77,0,0], [79,77,76,72, 77,0,81,0], [71,74,79,74, 83,79,0,0], [81,79,77,74, 79,0,71,74],
+  [84,0,79,84, 88,0,84,0], [86,84,79,76, 79,0,0,76], [81,0,76,81, 84,0,81,0], [83,81,76,72, 76,0,0,72],
+  [77,0,72,77, 81,0,84,81], [79,77,76,77, 72,0,69,72], [79,0,74,79, 83,0,86,83], [84,83,79,74, 72,0,0,0],
+];
+const mus = {on:false, next:0, step:0, timer:0};
+function playStep(s, t){
+  const bar = s >> 3, k = s & 7, ch = CHORD[bar % 8], m = MEL[bar][k];
+  if (m) { voice(musicBus, mf(m), t, .27, 'triangle', .085); voice(musicBus, mf(m + 12), t, .1, 'sine', .016); }
+  if (k === 0 || k === 4) { voice(musicBus, mf(ch[0]), t, .36, 'sine', .15); voice(musicBus, 125, t, .11, 'sine', .17, {f2:46, ft:.09}); }      // 베이스 + 쿵
+  if (k === 3 || k === 7) voice(musicBus, mf(ch[0] + 7), t, .17, 'sine', .08);
+  if (k === 2 || k === 6) { ch[1].forEach(n => voice(musicBus, mf(n), t, .17, 'triangle', .03)); noise(musicBus, t, .07, .04, 'highpass', 2600); }   // 뒷박 화음 + 탁
+  noise(musicBus, t, .024, k % 2 ? .012 : .022, 'highpass', 7200);                                                                             // 칙
+}
+function musicStart(){
+  if (!S.music || mus.on || document.hidden) return; const ac = audio(); if (!ac) return;
+  mus.on = true; mus.next = ac.currentTime + .1; musicBus.gain.cancelScheduledValues(ac.currentTime); musicBus.gain.setTargetAtTime(.55, ac.currentTime, .4);
+  mus.timer = setInterval(() => { if (!AC || AC.state !== 'running') return; if (mus.next < AC.currentTime) mus.next = AC.currentTime + .05; while (mus.next < AC.currentTime + .3) { playStep(mus.step, mus.next); mus.next += EIGHTH; mus.step = (mus.step + 1) % 128; } }, 90);
+}
+function musicStop(){ clearInterval(mus.timer); mus.on = false; if (AC) { musicBus.gain.cancelScheduledValues(AC.currentTime); musicBus.gain.setTargetAtTime(.0001, AC.currentTime, .06); } }
+function duck(sec){ if (!AC || !mus.on) return; const t = AC.currentTime; musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(.16, t, .05); musicBus.gain.setTargetAtTime(.55, t + sec, .5); }
+// 브라우저는 첫 터치가 있어야 소리를 허락해요. 첫 터치에 음악을 시작하고, 화면을 떠나면 멈춰요.
+addEventListener('pointerdown', () => { audio(); musicStart(); }, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) musicStop(); else if (AC) musicStart(); });
 
 // ── 그림: 에셋 파일이 있으면 그림으로, 없으면 이모지로 ──
 const AV = '?v=12';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
@@ -440,7 +500,7 @@ const ic = n => ART ? `<img src="assets/${n}.webp${AV}" alt="">` : ({star:'⭐',
 // ── 판 상태 ──
 const board = $('#board'), fx = $('#fx');
 const G = {g:null, def:null, R:0, C:0, mode:'none', sel:null, els:new Map(), undo:[], left:0, time:0, total:0, run:false, busy:false, over:true, combo:0, lastAt:0, hint:null, w:44, hh:48};
-window.__G = G;
+window.__G = G; window.__A = () => ({state: AC ? AC.state : 'none', music: mus.on, step: mus.step, time: AC ? +AC.currentTime.toFixed(2) : 0});   // 점검용
 let rand = SC.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
 
 function layout(){
@@ -487,7 +547,7 @@ function impact(moved){
   if (!moved.length || !VEC[G.mode]) return;
   const [ax, ay] = VEC[G.mode], far = Math.max(...moved.map(m => m.n)), pow = Math.min(1, 0.55 + far * 0.15);
   for (const m of moved) {
-    const s = m.el.style, q = 0.18 * pow;
+    const s = m.el.style, q = 0.3 * pow; m.el.classList.remove('fall');
     s.setProperty('--ox', ax < 0 ? '0%' : ax > 0 ? '100%' : '50%'); s.setProperty('--oy', ay < 0 ? '0%' : ay > 0 ? '100%' : '50%');
     s.setProperty('--qx', ax ? 1 - q : 1 + q * 0.7); s.setProperty('--qy', ay ? 1 - q : 1 + q * 0.7);
     s.setProperty('--rx', ax ? 1 + q * 0.35 : 1 - q * 0.2); s.setProperty('--ry', ay ? 1 + q * 0.35 : 1 - q * 0.2);
@@ -500,22 +560,22 @@ function impact(moved){
   for (const {m} of lead.values()) {
     const x = (m.c - 0.5) * G.w + ax * G.w * 0.5, y = (m.r - 1) * G.hh + (G.w + G.hh) / 4 + ay * G.hh * 0.5;
     const hl = document.createElement('div'); hl.className = 'hitline';
-    const L = G.w * 0.9, T = Math.max(3, G.w * 0.09);
+    const L = G.w * 1.05, T = Math.max(4, G.w * 0.13);
     hl.style.width = (ay ? L : T) + 'px'; hl.style.height = (ay ? T : L) + 'px';
     const tf = `translate(${x - (ay ? L : T) / 2}px,${y - (ay ? T : L) / 2}px)`; hl.style.transform = tf; hl.style.setProperty('--tf', tf);
     board.appendChild(hl); setTimeout(() => hl.remove(), 240);
-    for (const side of [-1, 1]) for (let i = 0; i < 2; i++) {
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
       const dd = document.createElement('div'); dd.className = 'dust';
-      const px = -ay * side, py = ax * side, spread = G.w * (0.35 + i * 0.3 + Math.random() * 0.15), back = G.w * (0.12 + i * 0.12);
+      const px = -ay * side, py = ax * side, spread = G.w * (0.35 + i * 0.3 + Math.random() * 0.15), back = G.w * (0.14 + i * 0.14);
       dd.style.setProperty('--x0', (x + px * G.w * 0.2) + 'px'); dd.style.setProperty('--y0', (y + py * G.w * 0.2) + 'px');
       dd.style.setProperty('--x1', (x + px * spread - ax * back) + 'px'); dd.style.setProperty('--y1', (y + py * spread - ay * back) + 'px');
       dd.style.animationDelay = (i * 30) + 'ms';
       board.appendChild(dd); setTimeout(() => dd.remove(), 460);
     }
   }
-  if (board.animate) { const a = 5 * pow; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${ax * a}px,${ay * a}px)`, offset:0.25}, {transform:`translate(${-ax * a * 0.4}px,${-ay * a * 0.4}px)`, offset:0.6}, {transform:'translate(0,0)'}], {duration:190, easing:'ease-out'}); }
-  tone(95, .13, 'sine', .22 * pow); tone(60, .16, 'triangle', .16 * pow); tone(900, .03, 'square', .025);
-  if (navigator.vibrate) { try { navigator.vibrate(Math.round(22 * pow)); } catch(e){} }
+  if (board.animate) { const a = 9 * pow; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${ax * a}px,${ay * a}px)`, offset:0.25}, {transform:`translate(${-ax * a * 0.4}px,${-ay * a * 0.4}px)`, offset:0.6}, {transform:'translate(0,0)'}], {duration:240, easing:'ease-out'}); }
+  snd.land(pow);
+  if (navigator.vibrate) { try { navigator.vibrate(Math.round(34 * pow)); } catch(e){} }
 }
 const elAt = p => { const x = G.g[p[0]][p[1]]; return x ? G.els.get(x.id) : null; };
 
@@ -532,10 +592,6 @@ function start(n){
   board.classList.remove('hide');
   layout(); sync(true); hud();
   const gv = GRAV[def.g];
-  $('#gravT').textContent = gv.n; $('#note').style.visibility = gv.n ? 'visible' : 'hidden';
-  $('#gArrow').innerHTML = gv.rot === null
-    ? '<rect x="7" y="7" width="10" height="10" rx="3" fill="#fff"/>'
-    : `<path transform="rotate(${gv.rot} 12 12)" d="M12 3.5v13M6 11.5l6 6.5 6-6.5" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   const bn = $('#banner'); bn.querySelector('b').textContent = 'Level ' + n;
   const sp = bn.querySelector('span'); sp.textContent = gv.n; sp.style.display = gv.n ? '' : 'none';
   bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on');
@@ -584,7 +640,7 @@ function clock(){
   const st = document.querySelectorAll('#bar .st'), n = starsNow();
   st.forEach((s, i) => s.classList.toggle('off', i >= n));
   const sec = Math.ceil(G.time / 1000);
-  if (low && G.run && sec !== lastSec) tone(880, .05, 'square', .05);
+  if (low && G.run && sec !== lastSec) snd.tick();
   lastSec = sec;
 }
 let prev = performance.now();
@@ -639,8 +695,9 @@ function match(a, b, path){
   G.g[a[0]][a[1]] = null; G.g[b[0]][b[1]] = null; G.left--;
   G.els.delete(ia); G.els.delete(ib);
   drawPath(path);
-  for (const e of [ea, eb]) { e.classList.remove('sel','hint'); e.classList.add('pop'); setTimeout(() => e.remove(), 340); }
-  sparks(a); sparks(b);
+  for (const e of [ea, eb]) { e.classList.remove('sel','hint'); e.classList.add('pop'); setTimeout(() => e.remove(), 380); }
+  burst(a); burst(b);
+  if (board.animate) { const k = Math.min(7, 3 + G.combo), r = () => (Math.random() * 2 - 1) * k; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${r()}px,${r()}px)`}, {transform:`translate(${r()}px,${r()}px)`}, {transform:`translate(${r() * .5}px,${r() * .5}px)`}, {transform:'translate(0,0)'}], {duration:190, easing:'ease-out'}); }
   const now = performance.now();
   G.combo = now - G.lastAt < 2600 ? G.combo + 1 : 1; G.lastAt = now;
   snd.match(G.combo);
@@ -648,12 +705,12 @@ function match(a, b, path){
     G.time = Math.min(G.total, G.time + 1000);
     floatText(`콤보 ×${G.combo}  +1초`, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
   }
-  if (navigator.vibrate) { try { navigator.vibrate(12); } catch(e){} }
+  if (navigator.vibrate) { try { navigator.vibrate([14, 30, 22]); } catch(e){} }
   hud();
   if (G.left === 0) { G.over = true; G.run = false; setTimeout(win, 520); return; }
   if (G.mode !== 'none') {
     SC.gravity(G.g, G.mode); G.busy = true;
-    setTimeout(() => { const moved = sync(); setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 170 : 0); }, 170);
+    setTimeout(() => { const moved = sync(), v = VEC[G.mode]; for (const m of moved) { m.el.style.setProperty('--fx', v[0] ? 1.14 : 0.92); m.el.style.setProperty('--fy', v[1] ? 1.14 : 0.92); m.el.classList.add('fall'); } setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 170 : 0); }, 170);
   } else stuck();
 }
 // 이을 수 있는 짝이 하나도 없으면 다시 섞어 주지 않고 게임 오버예요(직접 '섞기'를 쓰면 살아날 수 있어요).
@@ -677,15 +734,20 @@ function drawPath(path){
   const mk = (stroke, wd) => { const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pl.setAttribute('points', pts); pl.setAttribute('stroke', stroke); pl.setAttribute('stroke-width', wd); fx.appendChild(pl); setTimeout(() => pl.remove(), 440); };
   mk('rgba(255,170,40,.55)', Math.max(10, G.w * 0.3)); mk('#FFE25A', Math.max(6, G.w * 0.17)); mk('#FFFFFF', Math.max(2, G.w * 0.06));
 }
-function sparks(p){
-  const x = cx(p[1]), y = cy(p[0]);
-  for (let i = 0; i < 6; i++) {
-    const s = document.createElement('div'); s.className = 'spark'; s.innerHTML = ic('star');
-    const ang = (i / 6) * Math.PI * 2 + Math.random() * .6, d = G.w * (.7 + Math.random() * .5);
+// 짝이 사라질 때: 흰 고리가 퍼지고, 색종이 조각과 별이 튀어요.
+const BITS = ['#FFD23F', '#FF8A62', '#62CF42', '#5AD6FF', '#FF9FC2', '#FFFFFF'];
+function burst(p){
+  const x = cx(p[1]), y = cy(p[0]), w = G.w;
+  const ring = document.createElement('div'); ring.className = 'ring'; ring.style.setProperty('--x', x + 'px'); ring.style.setProperty('--y', y + 'px'); ring.style.setProperty('--s', (w * 0.2).toFixed(2));
+  board.appendChild(ring); setTimeout(() => ring.remove(), 460);
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('div'), star = i % 3 === 0; s.className = star ? 'spark' : 'bit';
+    if (star) s.innerHTML = ic('star'); else { s.style.background = BITS[i % BITS.length]; const z = 5 + Math.random() * 6; s.style.width = z + 'px'; s.style.height = (z * (0.6 + Math.random() * 0.6)) + 'px'; }
+    const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.7, dd = w * (0.75 + Math.random() * 0.85);
     s.style.setProperty('--x0', x + 'px'); s.style.setProperty('--y0', y + 'px');
-    s.style.setProperty('--x1', (x + Math.cos(ang) * d) + 'px'); s.style.setProperty('--y1', (y + Math.sin(ang) * d) + 'px');
-    s.style.animationDelay = '.12s'; s.style.opacity = 0;
-    board.appendChild(s); setTimeout(() => s.remove(), 720);
+    s.style.setProperty('--x1', (x + Math.cos(ang) * dd) + 'px'); s.style.setProperty('--y1', (y + Math.sin(ang) * dd + w * 0.3) + 'px'); s.style.setProperty('--r', (Math.random() * 540 - 270) + 'deg');
+    s.style.animationDelay = (0.09 + Math.random() * 0.05) + 's'; s.style.opacity = 0;
+    board.appendChild(s); setTimeout(() => s.remove(), 820);
   }
 }
 function floatText(t, x, y, color){
@@ -728,7 +790,7 @@ $('#tHint').addEventListener('click', () => {
   if (G.hint) return;
   const m = SC.findMove(G.g); if (!m) { stuck(); return; }
   if (!spend('hint', '힌트')) return;
-  select(null); G.hint = [elAt(m.a), elAt(m.b)]; G.hint.forEach(e => e.classList.add('hint')); hud(); snd.pick();
+  select(null); G.hint = [elAt(m.a), elAt(m.b)]; G.hint.forEach(e => e.classList.add('hint')); hud(); snd.hint();
 });
 
 // ── 시트 ──
@@ -744,7 +806,7 @@ function closeSheet(){ veil.classList.remove('on'); board.classList.remove('hide
 veil.addEventListener('click', e => {
   if (e.target === veil && veil.dataset.soft) { veil.classList.remove('on'); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act;
+  const act = b.dataset.act; if (act !== 'mute') snd.click();
   if (act === 'resume') { if (firstLv) { const l = firstLv; firstLv = 0; start(l); } else closeSheet(); }
   else if (act === 'close') veil.classList.remove('on');
   else if (act === 'map') showMap();
@@ -752,7 +814,8 @@ veil.addEventListener('click', e => {
   else if (act === 'restart') { veil.classList.remove('on'); start(S.level); }
   else if (act === 'next') { veil.classList.remove('on'); start(S.level + 1); }
   else if (act === 'help') help(true);
-  else if (act === 'mute') { S.mute = !S.mute; save(); b.textContent = S.mute ? '소리 켜기' : '소리 끄기'; if (!S.mute) snd.pick(); }
+  else if (act === 'mute') { S.mute = !S.mute; save(); b.textContent = S.mute ? '효과음 켜기' : '효과음 끄기'; if (!S.mute) snd.pick(); }
+  else if (act === 'music') { S.music = !S.music; save(); b.textContent = S.music ? '음악 끄기' : '음악 켜기'; if (S.music) musicStart(); else musicStop(); }
   else if (act === 'more') {
     if (S.coins < MORE_COST) return;
     S.coins -= MORE_COST; save(); G.time = MORE_SEC * 1000; G.over = false; hud(); closeSheet();
@@ -773,13 +836,14 @@ function help(fromPause){
 }
 $('#bPause').addEventListener('click', () => {
   if (G.over || sheetOpen()) return;
-  sheet('잠깐 멈춤', `<p>Level ${S.level} · 남은 시간 ${fmt(G.time)}</p><button class="btn" data-act="resume">계속하기</button><div class="row2"><button class="btn plain" data-act="restart">다시 시작</button><button class="btn plain" data-act="map">지도로</button><button class="btn plain" data-act="help">놀이 방법</button><button class="btn plain" data-act="mute">${S.mute ? '소리 켜기' : '소리 끄기'}</button></div>`, true);
+  sheet('잠깐 멈춤', `<p>Level ${S.level} · 남은 시간 ${fmt(G.time)}</p><button class="btn" data-act="resume">계속하기</button><div class="row2"><button class="btn plain" data-act="restart">다시 시작</button><button class="btn plain" data-act="map">지도로</button><button class="btn plain" data-act="mute">${S.mute ? '효과음 켜기' : '효과음 끄기'}</button><button class="btn plain" data-act="music">${S.music ? '음악 끄기' : '음악 켜기'}</button></div><button class="link" data-act="help">놀이 방법 보기</button>`, true);
 });
 function win(){
   const n = starsNow(), cleared = S.level, first = !S.stars[cleared], chest = first && cleared % 10 === 0;
   const gain = 5 + n * 5 + (chest ? CHEST : 0);
   S.coins += gain; S.stars[cleared] = Math.max(S.stars[cleared] || 0, n); S.max = Math.max(S.max, cleared + 1); save(); hud(); snd.win();
   sheet('Level ' + cleared + ' 성공!', `<div class="stars">${[0,1,2].map(i => `<span class="${i < n ? 'on' : ''}">${ic('star')}</span>`).join('')}</div><p>${['', '아슬아슬했어요!', '잘했어요!', '완벽해요!'][n]}</p><div class="reward"><span class="ic">${ic('coin')}</span>+${gain}</div><p class="sub">${chest ? `보물 상자 보너스 +${CHEST} 포함 · ` : ''}남은 시간 ${fmt(G.time)}</p><button class="btn" data-act="next">다음 단계</button><button class="btn plain" data-act="map">지도로</button>`);
+  for (let i = 0; i < n; i++) setTimeout(() => snd.star(i), 260 + i * 180);
 }
 function lose(noMove){
   G.over = true; G.run = false; select(null); clearHint(); snd.lose(); $('#warn').classList.remove('on');
@@ -794,79 +858,57 @@ function lose(noMove){
 const mIn = $('#mInner'), mSc = $('#mScroll'), STEP = 124;
 const arrow = (rot, col) => `<svg viewBox="0 0 24 24"><path transform="rotate(${rot} 12 12)" d="M12 3.5v14M5.5 11.5l6.5 7 6.5-7" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let mapPos = () => [0, 0];
-// 젤리 마을 지도: 따뜻한 노랑·주황 바닥에 연노랑 길이 구불구불 올라가고, 길 옆 크림색 터에 젤리 집·나무·젤리 조각이 놓여요.
-const PROP = {'j-car':0.81, 'j-chest':1.09, 'j-cube-g':1.06, 'j-cube-o':0.80, 'j-f-apple':1.13, 'j-f-orange':1.04, 'j-f-strawberry':1.17, 'j-f-watermelon':1.07, 'j-house1':1.06, 'j-house2':1.19, 'j-house3':1.45, 'j-house4':1.09, 'j-tree':1.21, 'j-tree2':0.70};   // 세로/가로 (소품 그림 비율, tools/key.py 결과로 채워요)
+// 젤리 마을 지도: 노랑 바닥에 연노랑 길이 일정한 물결로 올라가요(발판 6개가 한 굽이). 길을 따라 둔덕이 겹겹이 번지고, 굽이 안쪽마다 크림색 터가 하나씩 있어요.
+const PROP = {'j-car':0.81, 'j-chest':1.09, 'j-cube-g':1.06, 'j-cube-o':0.80, 'j-f-apple':1.13, 'j-f-orange':1.04, 'j-f-strawberry':1.17, 'j-f-watermelon':1.07, 'j-house1':1.06, 'j-house2':1.19, 'j-house3':1.45, 'j-house4':1.09, 'j-tree':1.21, 'j-tree2':0.70};
 const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function buildMap(){
-  const N = Math.max(30, Math.ceil((S.max + 8) / 10) * 10), WW = mIn.clientWidth || innerWidth, CW = Math.min(WW, 480), cx0 = WW / 2, H = N * STEP + 320;
+  const N = Math.max(30, Math.ceil((S.max + 8) / 6) * 6), WW = mIn.clientWidth || innerWidth, CW = Math.min(WW, 480), cx0 = WW / 2, H = N * STEP + 330;
   mIn.style.height = H + 'px';
-  const pos = mapPos = i => [cx0 + Math.sin(i * 0.9 + 0.6) * CW * 0.22, H - 200 - (i - 1) * STEP];
-  const RW = 38;                                             // 길 반폭
-  // 바닥의 짙은 주황 얼룩(두 톤 바닥)
-  let g = `<svg width="${WW}" height="${H}">`;
-  for (let k = 0, y = 80; y < H; k++, y += 210) g += `<ellipse cx="${(rnd(k, 7) * WW).toFixed(0)}" cy="${y + rnd(k, 8) * 90}" rx="${150 + rnd(k, 9) * 130}" ry="${70 + rnd(k, 10) * 50}" fill="#F8AE1C" opacity=".55"/>`;
-  // 크림색 터: 발판 반대쪽(넓은 쪽)에 길에서 살짝 떨어져서. 길보다 먼저 그려서 겹치면 길이 위로 와요.
-  const plots = [];
-  for (let i = 1; i <= N; i++) {
-    const [x, y] = pos(i), far = x > cx0 ? -1 : 1;
-    if (Math.abs(x - cx0) < CW * 0.07) continue;
-    const inner = x + far * (RW + 20), outer = cx0 + far * (CW / 2 + 46), cxp = (inner + outer) / 2, rx = Math.abs(outer - inner) / 2;
-    if (rx < 56) continue;
-    plots.push({i, far, cx: cxp, cy: y + 26, rx, ry: 64 + rnd(i, 5) * 10, inner});
-  }
-  for (const p of plots) g += `<ellipse cx="${p.cx}" cy="${p.cy + 9}" rx="${p.rx}" ry="${p.ry}" fill="#EFA11A"/>`;
-  for (const p of plots) g += `<ellipse cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}" fill="#FCE9D6"/>`;
-  // 길
-  let d = '';
-  for (let i = 0; i <= N + 2; i++) {
-    const [x, y] = pos(i);
-    if (i === 0) d += `M${x},${y + 40}L${x},${y}`;
-    else { const [px, py] = pos(i - 1); d += `C${px},${py - STEP / 2} ${x},${y + STEP / 2} ${x},${y}`; }
-  }
-  g += `<path d="${d}" fill="none" stroke="#EE9E14" stroke-width="${RW * 2 + 8}" stroke-linecap="round" transform="translate(0,8)"/><path d="${d}" fill="none" stroke="#FFE66E" stroke-width="${RW * 2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#FFF0A0" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 120" transform="translate(-14,-4)" opacity=".7"/>`;
+  const A = CW * 0.2, Y1 = H - 210, RW = 37;                                    // 물결 폭, 1번 발판 높이, 길 반폭
+  const wave = t => Math.sin(t * Math.PI / 3 + Math.PI / 6);                    // t = 발판 번호. 1·7·13… 에서 오른쪽 끝, 4·10·16… 에서 왼쪽 끝
+  const xAt = y => cx0 + A * wave((Y1 - y) / STEP + 1);
+  const pos = mapPos = i => [xAt(Y1 - (i - 1) * STEP), Y1 - (i - 1) * STEP];
+  let d = ''; for (let y = H + 30; y >= -30; y -= 10) d += (d ? 'L' : 'M') + xAt(y).toFixed(1) + ',' + y;
+  const road = (col, w, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  // 굽이 안쪽의 크림색 터: 길이 한쪽 끝에 닿는 곳마다 반대쪽에 하나씩
+  const bays = [];
+  for (let i = 1; i <= N + 3; i += 3) { const e = Math.round(wave(i)), y = Y1 - (i - 1) * STEP, c = cx0 - e * (CW / 2 + 24), rx = CW / 2 + 24 + A - RW - 26; bays.push({i, e, cx: c, cy: y + 6, rx, ry: STEP * 1.2, edge: c + e * rx}); }
+  let g = `<svg width="${WW}" height="${H}">` + road('#FBBA2C', RW * 2 + 58);        // 길을 따라 한 겹 짙은 둔덕
+  for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy + 8}" rx="${b.rx}" ry="${b.ry}" fill="#F0A41B"/>`;
+  for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" fill="#FCEAD8"/>`;
+  g += road('#EFA117', RW * 2 + 6, 'transform="translate(0,6)"') + road('#FFE873', RW * 2) + road('#FFF2A8', 8, `stroke-dasharray="22 ${STEP - 22}" opacity=".75"`);
   // 터에서 길로 이어지는 분홍 디딤돌
-  for (const p of plots) { if (p.i % 2) continue; for (let k = 0; k < 3; k++) { const sx = p.inner + p.far * (10 + k * 17), sy = p.cy + 30 + k * 7 * (p.i % 4 ? 1 : -1); g += `<rect x="${sx - 7}" y="${sy - 4.5}" width="14" height="9" rx="4" fill="#F7A3B0" transform="rotate(${p.far * -16} ${sx} ${sy})"/><rect x="${sx - 7}" y="${sy - 6.5}" width="14" height="9" rx="4" fill="#FBC3CB" transform="rotate(${p.far * -16} ${sx} ${sy})"/>`; } }
+  for (const b of bays) for (let k = 0; k < 3; k++) { const sx = b.edge - b.e * (30 - k * 17), sy = b.cy + 26 - k * 5; g += `<rect x="${sx - 7}" y="${sy - 3.5}" width="14" height="9" rx="4" fill="#F4A0AD"/><rect x="${sx - 7}" y="${sy - 6}" width="14" height="9" rx="4" fill="#FBC6CE"/>`; }
   g += '</svg>';
 
   // 소품: 발판·길과 서로 겹치지 않는 자리에만 놓고, 아래 있는 것이 위 것을 가리게 y 순서로 그려요.
   const block = [], props = [], topY = 70, botY = H - 30;
-  for (let i = 0; i <= N + 1; i++) {
-    const [x, y] = pos(i); block.push([x - 50, y - 46, x + 50, y + 82]);
-    const [nx, ny] = pos(i + 1); for (const t of [0.33, 0.66]) { const mx = x + (nx - x) * t, my = y + (ny - y) * t; block.push([mx - 46, my - 40, mx + 46, my + 40]); }
-  }
+  for (let y = H; y >= 0; y -= 40) { const x = xAt(y); block.push([x - RW - 10, y - 22, x + RW + 10, y + 22]); }
+  for (let i = 1; i <= N; i++) { const [x, y] = pos(i); block.push([x - 48, y - 46, x + 48, y + 86]); }
   const put = (k, x, y, w, cls = '') => {
-    const hh = w * (PROP[k] || 1), r = [x - w * 0.4, y - hh * 0.72, x + w * 0.4, y + 8];
+    const hh = w * (PROP[k] || 1), r = [x - w * 0.46, y - hh * 0.94, x + w * 0.46, y + 10];
     if (y > botY || y - hh < topY) return false;
     if (block.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return false;
     block.push(r); props.push({k, x, y, w, cls}); return true;
   };
   if (ART) {
-    for (let i = 10; i <= N; i += 10) { const [x, y] = pos(i), far = x > cx0 ? -1 : 1, cls = S.stars[i] ? ' got' : '';   // 발판 옆 빈자리를 가까운 곳부터 찾아요
-      for (const [dx, dy] of [[104, 44], [-100, 44], [124, 20], [-124, 20], [140, 70], [-140, 70], [160, 0], [-160, 0]]) if (put('j-chest', x + far * dx, y + dy, 80, cls)) break; }
-    const HOUSE = ['j-f-strawberry', 'j-house3', 'j-f-orange', 'j-f-apple', 'j-house4', 'j-f-watermelon', 'j-f-lemon', 'j-house2', 'j-house1'], SMALL = ['j-tree', 'j-cube-o', 'j-tree', 'j-cube-g', 'j-car', 'j-tree'];
-    const SIZE = {'j-house1':112, 'j-house2':118, 'j-house3':96, 'j-house4':112, 'j-f-strawberry':110, 'j-f-orange':110, 'j-f-apple':106, 'j-f-watermelon':114, 'j-f-lemon':104, 'j-tree':64, 'j-tree2':78, 'j-cube-o':62, 'j-cube-g':46, 'j-jelly':70, 'j-car':66};
-    let hn = 0;
-    for (const p of plots) {
-      const i = p.i, a = rnd(i, 2), b = rnd(i, 3), edgeX = cx0 + p.far * CW / 2, span = Math.abs(edgeX - p.inner), out = (p.inner + edgeX) / 2 + p.far * span * 0.12;   // 보이는 터 폭 안에 들어오게
-      if (i % 3 !== 1) {                                       // 집 하나 + 옆에 작은 것
-        const hk = HOUSE[hn++ % HOUSE.length], hw = Math.min(SIZE[hk], span * 0.74); put(hk, out, p.cy + 30, hw);
-        const sk = a > 0.5 ? 'j-tree' : 'j-cube-g'; put(sk, p.inner + p.far * (22 + b * 10), p.cy + 50 - a * 70, SIZE[sk] * 0.8);
-      } else {                                                 // 집 없는 터: 젤리 조각·나무·차
-        const s1 = SMALL[Math.floor(a * SMALL.length)], s2 = SMALL[Math.floor(b * SMALL.length)];
-        put(s1, out, p.cy + 34, Math.min(SIZE[s1] * 1.15, span * 0.6)); if (s2 !== s1) put(s2, p.inner + p.far * 30, p.cy + 4 + b * 30, SIZE[s2] * 0.85);
+    for (let i = 10; i <= N; i += 10) { const [x, y] = pos(i), far = x > cx0 ? -1 : 1, cls = S.stars[i] ? ' got' : '';
+      for (const [dx, dy] of [[100, 40], [-100, 40], [118, 10], [-118, 10], [130, 74], [-130, 74], [150, -10], [-150, -10]]) if (put('j-chest', x + far * dx, y + dy, 76, cls)) break; }
+    const HOUSE = ['j-f-strawberry', 'j-house3', 'j-f-orange', 'j-f-apple', 'j-house4', 'j-f-watermelon', 'j-f-lemon', 'j-house2', 'j-house1'], SMALL = ['j-tree', 'j-cube-o', 'j-tree', 'j-cube-g', 'j-car'];
+    const SIZE = {'j-house1':112, 'j-house2':116, 'j-house3':94, 'j-house4':110, 'j-f-strawberry':108, 'j-f-orange':108, 'j-f-apple':104, 'j-f-watermelon':112, 'j-f-lemon':102, 'j-tree':62, 'j-cube-o':58, 'j-cube-g':44, 'j-car':62};
+    bays.forEach((b, n) => {
+      // 터마다 같은 짜임: 가운데 큰 집, 위에 나무, 아래에 작은 집이나 젤리 조각, 길 쪽에 작은 것 하나
+      const vis = cx0 - b.e * CW / 2, span = Math.abs(b.edge - vis), mid = (b.edge + vis) / 2, h1 = HOUSE[n % HOUSE.length], h2 = HOUSE[(n * 4 + 3) % HOUSE.length], s1 = SMALL[n % SMALL.length];
+      put(h1, mid - b.e * span * 0.12, b.cy + 22, Math.min(SIZE[h1] * 1.08, span * 0.7));
+      put('j-tree', mid - b.e * span * 0.2, b.cy - STEP * 0.74, 56);
+      put(n % 2 ? h2 : s1, mid - b.e * span * 0.2, b.cy + STEP * 1.02, n % 2 ? Math.min(SIZE[h2] * 0.72, span * 0.5) : SIZE[s1]);
+      put(n % 2 ? s1 : 'j-cube-g', b.edge - b.e * 40, b.cy - 54, n % 2 ? SIZE[s1] * 0.8 : 42);
+      // 넓은 화면: 터 바깥쪽에도 집과 나무
+      for (let c = 0, ox = CW / 2 + 130; ox < WW / 2 + 40; c++, ox += 190) for (const side of [-1, 1]) {
+        const v = rnd(n * 7 + c, side + 5), kk = v < 0.5 ? HOUSE[(n + c * 2 + (side > 0 ? 3 : 0)) % HOUSE.length] : SMALL[(n + c) % SMALL.length];
+        if (put(kk, cx0 + side * (ox + (rnd(n, c + side) - 0.5) * 70), b.cy + (c % 2 ? 150 : -30) + (rnd(c, n) - 0.5) * 60, SIZE[kk]) && v < 0.5 && side === b.e) props[props.length - 1].plot = 1;
       }
-    }
-    for (let i = 1; i <= N; i++) {                             // 발판 쪽 바깥 가장자리에도 작은 것 하나씩
-      const [x, y] = pos(i), far = x > cx0 ? -1 : 1, a = rnd(i, 6); if (a < 0.45) continue;
-      const sk = SMALL[Math.floor(rnd(i, 11) * 4)]; put(sk, cx0 - far * CW * (0.39 + rnd(i, 12) * 0.03), y + 20 + a * 50, SIZE[sk] * 0.8);
-      // 넓은 화면: 길 바깥쪽에도 집과 나무를 성기게(집 밑에는 작은 터)
-      for (const side of [-1, 1]) for (let c = 0, ox = CW / 2 + 150; ox < WW / 2 + 60; c++, ox += 190) {
-        const v = rnd(i * 7 + c, side + 5) * 1.6; if (v > 1) continue;
-        const kk = v < 0.45 ? HOUSE[Math.floor(rnd(c, i * 3) * HOUSE.length)] : SMALL[Math.floor(rnd(c + 3, i) * SMALL.length)], w = SIZE[kk] * (v < 0.45 ? 1.05 : 1.1);
-        const px = cx0 + side * (ox + (rnd(i, c + side) - 0.5) * 110), py = y + 50 + (rnd(c, i) - 0.5) * 90;
-        if (put(kk, px, py, w) && v < 0.45) props[props.length - 1].plot = 1;
-      }
-    }
+    });
   }
   props.sort((a, b) => a.y - b.y);
   let h = g;
