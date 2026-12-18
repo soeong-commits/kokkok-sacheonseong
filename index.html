@@ -315,15 +315,14 @@ body.map #app{visibility:hidden}
 .dust{width:15px;height:15px;margin:-7.5px}
 .link{display:block;margin:12px auto 0;font-size:13px;color:var(--ink-l);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
 
-/* ── '여기!' 말풍선: 지금 단계를 맨 위 레이어로 올리고, 버튼 옆(길 안쪽)에 꼬리까지 한 덩어리인 흰 말풍선 ── */
-.nd.cur{z-index:6}
-.nd .pin{top:14px;left:auto;right:auto;height:32px;padding:0 13px;border-radius:16px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.32));transform:none;line-height:33px;animation:pinx .6s infinite alternate ease-in-out}
-.nd .pin.r{left:calc(100% + 13px);--dx:5px}
-.nd .pin.l{right:calc(100% + 13px);--dx:-5px}
-.nd .pin::after{left:auto;right:auto;bottom:auto;top:50%;width:12px;height:12px;margin:-6px 0 0;background:#fff;border-radius:2px;transform:rotate(45deg);z-index:0}
-.nd .pin.r::after{left:-5px}
-.nd .pin.l::after{right:-5px}
-@keyframes pinx{to{transform:translateX(var(--dx))}}
+/* ── '여기!' 말풍선: 지금 단계를 맨 위 레이어로 올리고, 버튼 위에 꼬리까지 한 덩어리인 흰 말풍선 ── */
+.nd.cur{z-index:30}
+.nd .pin,.nd .pin.l,.nd .pin.r{left:50%;right:auto;top:-46px;height:30px;padding:0 12px;border-radius:15px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.34));transform:translateX(-50%);line-height:31px;animation:pin .6s infinite alternate ease-in-out}
+.nd .pin::after,.nd .pin.l::after,.nd .pin.r::after{left:50%;right:auto;top:auto;bottom:-5px;width:12px;height:12px;margin:0 0 0 -6px;background:#fff;border-radius:2px;transform:rotate(45deg);z-index:0}
+
+/* ── 단계 숫자: 버튼 윗면(아래 두께 7px 제외)의 정가운데. 세로는 서체 치우침만큼 내리고, 가로는 숫자마다 잰 값으로 옮겨요 ── */
+.nd .cap{padding:3.5px 0 7px;font-size:29px;letter-spacing:-1.5px}
+.nd .cap .n{display:block;line-height:1}
 </style>
 </head>
 <body>
@@ -872,6 +871,21 @@ const arrow = (rot, col) => `<svg viewBox="0 0 24 24"><path transform="rotate(${
 let mapPos = () => [0, 0];
 // 젤리 마을 지도: 노랑 바닥에 연노랑 길이 일정한 물결로 올라가요(발판 6개가 한 굽이). 길을 따라 둔덕이 겹겹이 번지고, 굽이 안쪽마다 크림색 터가 하나씩 있어요.
 const PROP = {'j-car':0.81, 'j-chest':1.09, 'j-cube-g':1.06, 'j-cube-o':0.80, 'j-f-apple':1.12, 'j-f-lemon':1.29, 'j-f-orange':1.14, 'j-f-strawberry':1.14, 'j-f-watermelon':1.10, 'j-house1':1.06, 'j-house2':1.19, 'j-house3':1.57, 'j-house4':1.09, 'j-tree':1.21};
+// 단계 숫자를 버튼 가운데에 놓기 위한 보정값: 이 서체는 숫자 칸 폭이 모두 같아서 '1'처럼 좁은 숫자는 칸 안에서 한쪽으로 쏠려요.
+// 실제 글자(잉크)의 좌우 가운데가 글줄 상자 가운데에서 얼마나 벗어났는지 재서 그만큼 반대로 옮겨요.
+const NUM_FS = 29, NUM_LS = -1.5;
+function numDx(t){
+  const ready = !document.fonts || document.fonts.check(`800 ${NUM_FS}px 'Tmoney RoundWind'`), key = t + ready;
+  if (key in numDx.memo) return numDx.memo[key];
+  // 숫자를 화면과 같은 간격으로 캔버스에 그려서, 실제로 칠해진 픽셀의 좌우 끝을 재요(3배로 그려 0.3px 단위까지).
+  const K = 3, c = numDx.c || (numDx.c = document.createElement('canvas').getContext('2d', {willReadFrequently:true}));
+  c.canvas.width = 80 * K; c.canvas.height = 44 * K; c.font = `800 ${NUM_FS * K}px 'Tmoney RoundWind'`; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+  let x = 14 * K, adv = 0; for (const ch of t) { c.fillText(ch, x, 34 * K); const w = c.measureText(ch).width; x += w + NUM_LS * K; adv += w + NUM_LS * K; }
+  const d = c.getImageData(0, 0, c.canvas.width, c.canvas.height).data, W = c.canvas.width; let x0 = W, x1 = -1;
+  for (let yy = 0; yy < c.canvas.height; yy += 2) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 100) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; }
+  return numDx.memo[key] = x1 < 0 ? 0 : (((x0 + x1 + 1) / 2 - 14 * K) - adv / 2) / K;
+}
+numDx.memo = {};
 const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function buildMap(){
   const N = Math.max(30, Math.ceil((S.max + 8) / 6) * 6), WW = mIn.clientWidth || innerWidth, CW = Math.min(WW, 480), cx0 = WW / 2, H = N * STEP + 330;
@@ -929,9 +943,9 @@ function buildMap(){
   for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'j-chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.95}px">+${CHEST}${ic('coin')}</span>`; }
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
-    const gb = def.g === 'none' ? '' : `<span class="gb">${arrow(GRAV[def.g].rot, '#fff')}</span>`;
+    const gb = '';   // 방향 배지는 뺐어요(시작 시트와 판 가운데 안내에서 알려 줘요)
     const ss = lock ? '' : `<span class="ss">${[0,1,2].map(j => `<i class="${j < st ? '' : 'off'}">${ic('star')}</i>`).join('')}</span>`;
-    h += `<button class="nd${lock ? ' lock' : ''}${cur ? ' cur' : ''}" data-lv="${i}" aria-label="Level ${i}" style="left:${x}px;top:${y}px"><span class="cap">${i}</span>${gb}${ss}${cur ? `<span class="pin ${x > cx0 ? 'l' : 'r'}">여기!</span>` : ''}</button>`;
+    h += `<button class="nd${lock ? ' lock' : ''}${cur ? ' cur' : ''}" data-lv="${i}" aria-label="Level ${i}" style="left:${x}px;top:${y}px"><span class="cap"><span class="n" style="transform:translateX(${(-numDx(String(i))).toFixed(2)}px)">${i}</span></span>${gb}${ss}${cur ? `<span class="pin ${x > cx0 ? 'l' : 'r'}">여기!</span>` : ''}</button>`;
   }
   mIn.innerHTML = h;
   $('#mStar').textContent = Object.values(S.stars).reduce((a, b) => a + b, 0); $('#mCoin').textContent = S.coins;
@@ -969,6 +983,7 @@ probeArt().then(ok => {
   requestAnimationFrame(t => { prev = t; tick(t); });
   if (qs.get('lv')) { start(S.level); if (!S.seen) { firstLv = S.level; help(false); } }
   else showMap();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (document.body.classList.contains('map')) { const t = mSc.scrollTop; buildMap(); mSc.scrollTop = t; } });
 });
 })();
 </script>
