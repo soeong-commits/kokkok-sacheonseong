@@ -135,19 +135,27 @@ const SC = (() => {
   };
 
   // 새 판: K 가지 그림을 짝수 개씩 깔고, 끝까지 풀리는 배치가 나올 때까지 다시 섞어요.
-  function make(R, C, K, mode, rand) {
+  // minRate 를 주면 '보이는 짝을 아무거나 골라도 끝까지 가는 비율'이 그 이상인 판만 골라요(막다른 길이 너무 많은 판을 걸러 내요).
+  function make(R, C, K, mode, rand, minRate = 0) {
     const pairs = (R * C) / 2;
     const bag = [];
     for (let i = 0; i < pairs; i++) bag.push(i % K, i % K);
-    let g = null;
+    let g = null, best = null, bestRate = -1, cands = 0;
     for (let attempt = 0; attempt < 400; attempt++) {
       shuffleArr(bag, rand);
       g = empty(R, C);
       let id = 1, k = 0;
       for (let r = 1; r <= R; r++) for (let c = 1; c <= C; c++) g[r][c] = { id: id++, t: bag[k++] };
-      if (solvable(g, mode, rand)) return g;
+      if (!solvable(g, mode, rand)) continue;
+      if (!minRate) return g;
+      const T = 12; let ok = 0;
+      for (let i = 0; i < T; i++) if (solveGreedy(g, mode, rand)) ok++;
+      const rate = ok / T;
+      if (rate >= minRate) return g;
+      if (rate > bestRate) { best = g; bestRate = rate; }
+      if (++cands >= 16) return best;
     }
-    return g;
+    return best || g;
   }
 
   // 남은 타일의 그림만 서로 바꿔요(자리는 그대로). 풀리는 배치를 찾아요.

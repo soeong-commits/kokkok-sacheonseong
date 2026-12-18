@@ -314,6 +314,16 @@ body.map #app{visibility:hidden}
 .tile.fall .tf{transform:scale(var(--fx),var(--fy));transition:transform .1s ease-in}
 .dust{width:15px;height:15px;margin:-7.5px}
 .link{display:block;margin:12px auto 0;font-size:13px;color:var(--ink-l);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
+
+/* ── '여기!' 말풍선: 지금 단계를 맨 위 레이어로 올리고, 버튼 옆(길 안쪽)에 꼬리까지 한 덩어리인 흰 말풍선 ── */
+.nd.cur{z-index:6}
+.nd .pin{top:14px;left:auto;right:auto;height:32px;padding:0 13px;border-radius:16px;background:#fff;box-shadow:none;filter:drop-shadow(0 3px 2px rgba(130,64,0,.32));transform:none;line-height:33px;animation:pinx .6s infinite alternate ease-in-out}
+.nd .pin.r{left:calc(100% + 13px);--dx:5px}
+.nd .pin.l{right:calc(100% + 13px);--dx:-5px}
+.nd .pin::after{left:auto;right:auto;bottom:auto;top:50%;width:12px;height:12px;margin:-6px 0 0;background:#fff;border-radius:2px;transform:rotate(45deg);z-index:0}
+.nd .pin.r::after{left:-5px}
+.nd .pin.l::after{right:-5px}
+@keyframes pinx{to{transform:translateX(var(--dx))}}
 </style>
 </head>
 <body>
@@ -362,7 +372,7 @@ body.map #app{visibility:hidden}
 <div id="toast"></div>
 <div id="rot">세로로 돌려 주세요</div>
 
-<script src="core.js"></script>
+<script src="core.js?v=14"></script>
 <script>
 (() => {
 'use strict';
@@ -391,6 +401,7 @@ function levelDef(n){
   const d = m <= BASE.length ? {...BASE[m-1]} : {c:8,r:10,k:24,g:CYCLE[(m - BASE.length - 1) % CYCLE.length]};
   const perTile = Math.max(2.6, 5 - (m - 1) * 0.16);
   d.time = Math.round(d.c * d.r * perTile / 5) * 5;
+  d.fair = Math.max(0.34, 0.6 - (n - 1) * 0.04);   // 아무 짝이나 골라도 끝까지 갈 확률의 하한: Level 1 은 60%, 한 단계마다 4%씩 내려가 34%까지
   return d;
 }
 const COST = 20, MORE_COST = 30, MORE_SEC = 30, CHEST = 30, PENALTY = 3;   // PENALTY: 잘못 고르면 줄어드는 시간(초)
@@ -585,7 +596,7 @@ function start(n){
   S.level = n; save();
   const def = levelDef(n);
   Object.assign(G, {def, R:def.r, C:def.c, mode:def.g, sel:null, undo:[], left:def.c * def.r / 2, time:def.time * 1000, total:def.time * 1000, run:false, busy:true, over:false, combo:0, lastAt:0, hint:null});
-  G.g = SC.make(def.r, def.c, def.k, def.g, rand);
+  G.g = SC.make(def.r, def.c, def.k, def.g, rand, def.fair);
   // 그림 번호를 이 단계에서 쓰는 그림으로 바꿔요.
   const pick = ORDER.slice(0, def.k);
   for (const row of G.g) for (const x of row) if (x) x.t = pick[x.t];
