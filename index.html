@@ -207,14 +207,14 @@ img{pointer-events:none;-webkit-user-drag:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
 /* ── 단계 지도 ── */
-#map{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#FFC233}
+#map{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#FFCB3C}
 body.map #map{display:flex}
 body.map #app{visibility:hidden}
 #mHud{position:absolute;right:12px;top:0;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 0 0;z-index:2;pointer-events:none}
 .pills{display:flex;gap:10px;align-items:center}
 #mScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
 #mScroll::-webkit-scrollbar{display:none}
-#mInner{position:relative;width:100%;overflow:hidden;background:#FFC233}
+#mInner{position:relative;width:100%;overflow:hidden;background:#FFCB3C}
 #mInner>svg{position:absolute;left:0;top:0;pointer-events:none}
 .water{position:absolute;left:0;right:0;background:#3EC1F5;
   background-image:radial-gradient(ellipse 44px 12px at 28% 38%,#8ADCFA 0 60%,transparent 62%),radial-gradient(ellipse 62px 14px at 76% 72%,#62CFF8 0 60%,transparent 62%);background-size:250px 80px}
@@ -244,10 +244,11 @@ body.map #app{visibility:hidden}
 .nd .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;background:#DDEFFD;transform:rotate(45deg);border-radius:0 0 3px 0;z-index:-1}
 @keyframes pin{to{transform:translateX(-50%) translateY(-6px)}}
 .dc{position:absolute;transform:translate(-50%,-97%)}
+.dcs{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-97%) translateY(-1%) skewX(-52deg) scaleY(.3);filter:brightness(0) blur(3px);opacity:.2;pointer-events:none}
 .dc.got{filter:saturate(.7) brightness(.97)}
 .sh{position:absolute;border-radius:50%;background:rgba(196,104,0,.3);transform:translate(-50%,-55%)}
 .sh.big{background:radial-gradient(closest-side,rgba(165,84,30,.42),rgba(165,84,30,.2) 62%,rgba(165,84,30,0))}
-.plot{position:absolute;border-radius:50%;background:#FCE9D6;box-shadow:0 8px 0 #EFA11A;transform:translate(-50%,-62%)}
+.plot{position:absolute;border-radius:50%;background:#FCEAD8;box-shadow:0 5px 0 #F6B32C;transform:translate(-50%,-62%)}
 .tag{position:absolute;transform:translate(-50%,-100%);height:26px;padding:0 9px 0 11px;border-radius:13px;font-size:14px;line-height:26px;white-space:nowrap;display:flex;align-items:center;gap:3px;animation:tag .7s infinite alternate ease-in-out}
 .tag img{width:20px;height:20px}
 @keyframes tag{to{transform:translate(-50%,-100%) translateY(-4px)}}
@@ -554,7 +555,7 @@ addEventListener('pointerdown', () => { audio(); musicStart(); }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) musicStop(); else if (AC) musicStart(); });
 
 // ── 그림: 에셋 파일이 있으면 그림으로, 없으면 이모지로 ──
-const AV = '?v=13';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
+const AV = '?v=14';   // 에셋 버전: 그림 파일을 바꾸면 숫자를 올려요(휴대폰 브라우저가 예전 그림을 캐시에서 꺼내 쓰지 않게)
 let ART = false;
 const face = t => ART ? `<img src="assets/t-${NAMES[t]}.webp${AV}" alt="" draggable="false">` : `<span class="em">${EMOJI[t]}</span>`;
 function probeArt(){
@@ -961,10 +962,10 @@ function buildMap(){
   // 굽이 안쪽의 크림색 터: 길이 한쪽 끝에 닿는 곳마다 반대쪽에 하나씩
   const bays = [];
   for (let i = 1; i <= N + 3; i += 3) { const e = Math.round(wave(i)), y = Y1 - (i - 1) * STEP, c = cx0 - e * (CW / 2 + 24), rx = CW / 2 + 24 + A - RW - 26; bays.push({i, e, cx: c, cy: y + 6, rx, ry: STEP * 1.2, edge: c + e * rx}); }
-  let g = `<svg width="${WW}" height="${H}">` + road('#FBBA2C', RW * 2 + 58);        // 길을 따라 한 겹 짙은 둔덕
-  for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy + 8}" rx="${b.rx}" ry="${b.ry}" fill="#F0A41B"/>`;
+  let g = `<svg width="${WW}" height="${H}">` + road('#FFD560', RW * 2 + 26);        // 길 둘레는 바닥보다 살짝 밝은 테(짙은 띠는 바닥 전체가 가라앉아 보여서 뺐어요)
+  for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy + 5}" rx="${b.rx}" ry="${b.ry}" fill="#F6B32C"/>`;
   for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" fill="#FCEAD8"/>`;
-  g += road('#EFA117', RW * 2 + 6, 'transform="translate(0,6)"') + road('#FFE873', RW * 2) + road('#FFF2A8', 8, `stroke-dasharray="22 ${STEP - 22}" opacity=".75"`);
+  g += road('#F5B02A', RW * 2 + 4, 'transform="translate(0,4)"') + road('#FFEC86', RW * 2) + road('#FFF6BE', 8, `stroke-dasharray="22 ${STEP - 22}" opacity=".8"`);
   g += '</svg>';
 
   // 소품: 발판·길과 서로 겹치지 않는 자리에만 놓고, 아래 있는 것이 위 것을 가리게 y 순서로 그려요.
@@ -996,7 +997,7 @@ function buildMap(){
   props.sort((a, b) => a.y - b.y);
   let h = g;
   for (const q of props) if (q.plot) h += `<span class="plot" style="left:${q.x}px;top:${q.y - 6}px;width:${q.w * 1.7}px;height:${q.w * 0.8}px"></span>`;
-  for (const q of props) { const big = /house|j-f-/.test(q.k), sw = q.w * (q.k.includes('tree') ? 0.46 : big ? 1 : 0.82); h += `<span class="sh${big ? ' big' : ''}" style="left:${q.x + (big ? q.w * 0.05 : 0)}px;top:${q.y - (big ? q.w * 0.06 : 0)}px;width:${sw}px;height:${Math.max(8, sw * (big ? 0.36 : 0.22))}px"></span>`; }   // 집은 터에 앉아 보이게 넓고 부드러운 그림자
+  for (const q of props) h += `<img class="dcs" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`;
   for (const q of props) h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`;
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
