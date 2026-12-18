@@ -71,6 +71,26 @@ img{pointer-events:none;-webkit-user-drag:none}
 #timer.low .ic{animation:ring .25s infinite alternate}
 #timer.hit{animation:thit .42s}
 #timer.hit #time{color:#FF8A7A}
+#timer.gain{animation:tgain .44s cubic-bezier(.3,1.6,.5,1)}
+#timer.gain #time{color:#C9FF9A}
+@keyframes tgain{30%{transform:scale(1.045,1.09)}60%{transform:scale(.985,.97)}}
+.float.combo{z-index:12;display:flex;align-items:center;gap:5px;font-size:27px;color:#FFE94A;text-shadow:2px 0px 0 #14456E,-2px 0px 0 #14456E,0px 2px 0 #14456E,0px -2px 0 #14456E,1.5px 1.5px 0 #14456E,-1.5px 1.5px 0 #14456E,1.5px -1.5px 0 #14456E,-1.5px -1.5px 0 #14456E,0 4.5px 0 #14456E,0 0 16px rgba(255,226,70,.9);animation:comboUp 1.05s forwards}
+.float.combo b{font-size:1.5em;font-weight:inherit;letter-spacing:-1px}
+.float.combo i{font-style:normal}
+.float.combo small{font-size:.52em;color:#fff;background:linear-gradient(180deg,var(--green1),var(--green2));border-radius:11px;padding:.42em .7em .3em;line-height:1;text-shadow:0 1px 0 rgba(30,110,20,.6);box-shadow:0 2px 0 var(--green-d)}
+.float.combo.c2{color:#FFC23C;text-shadow:2px 0px 0 #8A3A06,-2px 0px 0 #8A3A06,0px 2px 0 #8A3A06,0px -2px 0 #8A3A06,1.5px 1.5px 0 #8A3A06,-1.5px 1.5px 0 #8A3A06,1.5px -1.5px 0 #8A3A06,-1.5px -1.5px 0 #8A3A06,0 4.5px 0 #8A3A06,0 0 18px rgba(255,170,40,.95)}
+.float.combo.c3{color:#FFD9E4;text-shadow:2px 0px 0 #C2185B,-2px 0px 0 #C2185B,0px 2px 0 #C2185B,0px -2px 0 #C2185B,1.5px 1.5px 0 #C2185B,-1.5px 1.5px 0 #C2185B,1.5px -1.5px 0 #C2185B,-1.5px -1.5px 0 #C2185B,0 4.5px 0 #C2185B,0 0 20px rgba(255,110,160,1)}
+@keyframes comboUp{
+  0%{transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}
+  13%{transform:translate(var(--x),var(--y)) translate(-50%,-95%) scale(calc(var(--cs) * 1.32)) rotate(4deg);opacity:1}
+  23%{transform:translate(var(--x),var(--y)) translate(-50%,-95%) scale(calc(var(--cs) * .9)) rotate(-2deg)}
+  33%{transform:translate(var(--x),var(--y)) translate(-50%,-95%) scale(var(--cs)) rotate(0)}
+  74%{transform:translate(var(--x),var(--y)) translate(-50%,-115%) scale(var(--cs));opacity:1}
+  100%{transform:translate(var(--x),var(--y)) translate(-50%,-175%) scale(calc(var(--cs) * .9));opacity:0}}
+.cring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;z-index:9;pointer-events:none;box-shadow:0 0 0 5px #FFE94A,0 0 16px 6px rgba(255,233,74,.7);animation:cring .46s ease-out forwards}
+.cring.c2{box-shadow:0 0 0 5px #FFB534,0 0 16px 6px rgba(255,181,52,.7)}
+.cring.c3{box-shadow:0 0 0 5px #FF7FA0,0 0 16px 6px rgba(255,127,160,.75)}
+@keyframes cring{from{transform:translate(var(--x),var(--y)) scale(.5);opacity:.95}to{transform:translate(var(--x),var(--y)) scale(calc(4.6 * var(--cs)));opacity:0}}
 @keyframes thit{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
 @keyframes beat{to{transform:scale(1.1)}}
 @keyframes ring{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
@@ -625,7 +645,7 @@ function sync(intro){
       el.innerHTML = '<div class="tf"></div>'; el._t = -1;
       if (intro) el.style.setProperty('--dl', ((r + c) * 28) + 'ms');  // 등장할 때만 쓰는 지연(다른 모션에 남지 않게 .in 에서만 읽어요)
       el.addEventListener('animationend', () => el.classList.remove('in'), {once:true});
-      board.insertBefore(el, fx); G.els.set(x.id, el);
+      el._id = x.id; board.insertBefore(el, fx); G.els.set(x.id, el);
     }
     if (el._t !== x.t) { el.firstChild.innerHTML = face(x.t); el._t = x.t; }
     if (el._r !== undefined && (el._r !== r || el._c !== c)) moved.push({el, r, c, n:Math.abs(el._r - r) + Math.abs(el._c - c)});
@@ -794,15 +814,18 @@ function match(a, b, path){
   snd.match(G.combo);
   if (G.combo >= 2) {
     G.time = Math.min(G.total, G.time + 1000);
-    floatText(`콤보 ×${G.combo}  +1초`, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
+    comboFx(G.combo, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
   }
   if (navigator.vibrate) { try { navigator.vibrate([14, 30, 22]); } catch(e){} }
   hud();
   if (G.left === 0) { G.over = true; G.run = false; setTimeout(win, 520); return; }
   if (G.mode !== 'none') {
-    SC.gravity(G.g, G.mode); G.busy = true;
-    setTimeout(() => { const moved = sync(), v = VEC[G.mode]; for (const m of moved) { m.el.style.setProperty('--fx', v[0] ? 1.1 : 0.94); m.el.style.setProperty('--fy', v[1] ? 1.1 : 0.94); m.el.classList.add('fall'); } setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 200 : 0); }, 170);
-  } else stuck();
+    SC.gravity(G.g, G.mode);
+    const def = G.def;
+    setTimeout(() => { if (G.def !== def || G.over) return; const moved = sync(), v = VEC[G.mode]; for (const m of moved) { m.el.style.setProperty('--fx', v[0] ? 1.1 : 0.94); m.el.style.setProperty('--fy', v[1] ? 1.1 : 0.94); m.el.classList.add('fall'); }
+      setTimeout(() => { if (G.def === def) impact(moved.filter(m => m.el.isConnected && m.el._r === m.r && m.el._c === m.c)); }, moved.length ? 200 : 0); }, 80);
+  }
+  stuck();
 }
 // 이을 수 있는 짝이 하나도 없으면 다시 섞어 주지 않고 게임 오버예요(직접 '섞기'를 쓰면 살아날 수 있어요).
 function stuck(){
@@ -841,6 +864,17 @@ function burst(p){
     board.appendChild(s); setTimeout(() => s.remove(), 820);
   }
 }
+// 콤보: 크게 튀어나오는 숫자 + 퍼지는 고리 + 타이머가 초록으로 통. 콤보가 이어질수록 더 크고 뜨거운 색이 돼요.
+function comboFx(n, x, y){
+  const W = G.C * G.w, cs = 1 + Math.min(n - 2, 6) * 0.075, mg = Math.min(W / 2, 112 * cs * 1.1); x = Math.max(mg, Math.min(W - mg, x)); y = Math.max(G.hh * 0.9, y);   // 커진 글자가 판 밖으로 잘리지 않게
+  board.querySelectorAll('.float.combo').forEach(o => o.remove());   // 빠르게 이어 칠 때 글자가 겹쳐 쌓이지 않게
+  const f = document.createElement('div'); f.className = 'float combo ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
+  f.innerHTML = `<b>×${n}</b><i>콤보</i><small>+1초</small>`;
+  const r = document.createElement('div'); r.className = 'cring ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
+  for (const o of [f, r]) { o.style.setProperty('--x', x + 'px'); o.style.setProperty('--y', y + 'px'); o.style.setProperty('--cs', cs.toFixed(3)); board.appendChild(o); }
+  setTimeout(() => f.remove(), 1080); setTimeout(() => r.remove(), 480);
+  const tm = $('#timer'); tm.classList.remove('gain'); void tm.offsetWidth; tm.classList.add('gain'); setTimeout(() => tm.classList.remove('gain'), 460);
+}
 function floatText(t, x, y, color){
   const f = document.createElement('div'); f.className = 'float'; f.textContent = t; if (color) f.classList.add(color);
   const half = G.C * G.w / 2; x = Math.max(60 - 0, Math.min(G.C * G.w - 60, x)); if (G.C * G.w < 140) x = half;
@@ -851,6 +885,11 @@ function floatText(t, x, y, color){
 board.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault();
+  const te = e.target.closest ? e.target.closest('.tile') : null;   // 움직이는 중인 타일도 보이는 그대로 눌러져요
+  if (te && !te.classList.contains('pop') && te._id) {   // 그림이 아직 옮겨지는 중이어도 판에서 그 타일이 지금 있는 칸을 찾아요
+    for (let r = 1; r <= G.R; r++) for (let c = 1; c <= G.C; c++) if (G.g[r][c] && G.g[r][c].id === te._id) { tap([r, c]); return; }
+    return;
+  }
   const r = board.getBoundingClientRect();
   const c = Math.floor((e.clientX - r.left) / G.w) + 1, rr = Math.floor((e.clientY - r.top) / G.hh) + 1;
   if (c < 1 || c > G.C || rr < 1 || rr > G.R) return;
