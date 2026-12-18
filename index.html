@@ -244,7 +244,7 @@ body.map #app{visibility:hidden}
 .nd .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;background:#DDEFFD;transform:rotate(45deg);border-radius:0 0 3px 0;z-index:-1}
 @keyframes pin{to{transform:translateX(-50%) translateY(-6px)}}
 .dc{position:absolute;transform:translate(-50%,-97%)}
-.dcs{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-97%) translateY(-1%) skewX(-52deg) scaleY(.3);filter:brightness(0) blur(3px);opacity:.2;pointer-events:none}
+.dcs{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(150,82,24,.5),rgba(150,82,24,.36) 50%,rgba(150,82,24,.12) 80%,rgba(150,82,24,0));pointer-events:none}
 .dc.got{filter:saturate(.7) brightness(.97)}
 .sh{position:absolute;border-radius:50%;background:rgba(196,104,0,.3);transform:translate(-50%,-55%)}
 .sh.big{background:radial-gradient(closest-side,rgba(165,84,30,.42),rgba(165,84,30,.2) 62%,rgba(165,84,30,0))}
@@ -997,7 +997,8 @@ function buildMap(){
   props.sort((a, b) => a.y - b.y);
   let h = g;
   for (const q of props) if (q.plot) h += `<span class="plot" style="left:${q.x}px;top:${q.y - 6}px;width:${q.w * 1.7}px;height:${q.w * 0.8}px"></span>`;
-  for (const q of props) h += `<img class="dcs" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`;
+  for (const q of props) { const hh = q.w * (PROP[q.k] || 1), tree = q.k === 'j-tree', sw = q.w * (tree ? 0.8 : 1.12);   // 밑동 아래 접지 그림자(빛은 왼쪽 위 → 오른쪽 아래로 살짝)
+    h += `<span class="dcs" style="left:${q.x + q.w * (tree ? 0.08 : 0.06)}px;top:${q.y - hh * (tree ? 0.04 : 0.11)}px;width:${sw}px;height:${sw * (tree ? 0.34 : 0.42)}px"></span>`; }
   for (const q of props) h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`;
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
