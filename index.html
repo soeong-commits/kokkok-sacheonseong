@@ -344,7 +344,13 @@ body.warm{
   --ink:#6B3A16; --ink-l:#A8763F; --card:#FFFBF2; --card2:#FBE8C6;
   --ts:0 2px 0 rgba(90,44,6,.55); --ts-s:0 1.5px 0 rgba(90,44,6,.5);
 }
-body.warm .chip,body.warm #timer,body.warm .tag,body.warm .reward{box-shadow:inset 0 0 0 2px var(--rim),inset 0 4px 5px rgba(60,26,0,.35),0 3px 6px rgba(110,56,0,.3)}
+body.warm .tag,body.warm .reward{box-shadow:inset 0 0 0 2px var(--rim),inset 0 4px 5px rgba(60,26,0,.35),0 3px 6px rgba(110,56,0,.3)}
+/* 위쪽 정보(Level·남은 짝·코인·타이머)도 아래 아이템 버튼과 같은 두께감 있는 판: 윗면 밝은 테 + 아래 짙은 두께 + 부드러운 그림자 */
+body.warm .chip,body.warm #timer{background:linear-gradient(180deg,#C98A4E,#A5682F 55%,#8E5524);box-shadow:inset 0 2px 0 rgba(255,225,180,.55),inset 0 -3px 5px rgba(80,36,0,.3),0 4px 0 #6B3C16,0 8px 9px rgba(90,44,0,.32)}
+body.warm #hud{gap:13px}
+body.warm .row{align-items:flex-start}
+body.warm .pills{gap:12px}
+body.warm #bar{background:#5A2E0E;box-shadow:inset 0 2px 3px rgba(30,10,0,.55),0 1px 0 rgba(255,220,170,.35)}
 body.warm .chip small{color:#FFDDA6}
 body.warm .sq,body.warm .tool .orb{background:linear-gradient(180deg,#C98A4E,#A5682F 55%,#8E5524);box-shadow:inset 0 2px 0 rgba(255,225,180,.55),inset 0 -3px 5px rgba(80,36,0,.35),0 4px 0 #6B3C16,0 8px 10px rgba(90,44,0,.35)}
 body.warm .sq:active,body.warm .tool:active .orb{box-shadow:inset 0 2px 0 rgba(255,225,180,.55),inset 0 -3px 5px rgba(80,36,0,.35),0 1px 0 #6B3C16,0 3px 5px rgba(90,44,0,.35)}
