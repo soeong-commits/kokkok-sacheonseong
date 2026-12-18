@@ -338,6 +338,11 @@ body.map #app{visibility:hidden}
 .dust{width:11px;height:11px;margin:-5.5px;background:rgba(255,255,255,.85)}
 
 /* ═══ 따뜻한 톤 UI(시안): 주소 뒤에 ?ui=warm 을 붙이면 켜져요. 파란 UI를 배경(노란 젤리 마을·풀밭)과 어울리는 크림·캐러멜·주황으로. ═══ */
+/* 위쪽 정보 칩·타이머: 아래 도우미 버튼처럼 두께가 있는 판(윗테 하이라이트 + 아래 두께 + 부드러운 그림자) */
+.chip,#timer{background:linear-gradient(180deg,#4199CC,#2A7CB0 55%,#216997);box-shadow:inset 0 2px 0 rgba(200,236,255,.55),inset 0 -3px 5px rgba(0,30,70,.3),0 4px 0 #144D72,0 8px 9px rgba(10,45,95,.32)}
+#hud{gap:13px}
+.row{align-items:flex-start}
+.pills{gap:12px}
 body.warm{
   --sky1:#FFF3D8; --sky2:#FFE0A6; --sky-d:#E4A24C; --sky-dd:#BF7A2C;      /* 패널: 크림 + 캐러멜 두께 */
   --well:#9C5B27; --well-d:#7A4318;                                         /* 값이 들어가는 자리·판 바닥: 캐러멜 */
