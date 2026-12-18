@@ -507,6 +507,16 @@ function levelDef(n){
   d.fair = Math.max(0.34, 0.6 - (n - 1) * 0.04);   // 아무 짝이나 골라도 끝까지 갈 확률의 하한: Level 1 은 60%, 한 단계마다 4%씩 내려가 34%까지
   return d;
 }
+const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());   // 안드로이드 앱 안에서 돌 때만 true
+// 진동: 앱에서는 Capacitor Haptics, 웹에서는 navigator.vibrate. 배열은 [켬, 쉼, 켬…] 순서예요.
+function buzz(p){
+  try {
+    const H = NATIVE && CAP.Plugins && CAP.Plugins.Haptics;
+    if (!H) { if (navigator.vibrate) navigator.vibrate(p); return; }
+    let t = 0;
+    (Array.isArray(p) ? p : [p]).forEach((d, k) => { if (k % 2 === 0) setTimeout(() => { H.vibrate({duration:d}).catch(() => {}); }, t); t += d; });
+  } catch(e){}
+}
 const COST = 20, MORE_COST = 30, MORE_SEC = 30, CHEST = 30, PENALTY = 3;   // PENALTY: 잘못 고르면 줄어드는 시간(초)
 
 // ── 저장 ──
@@ -690,7 +700,7 @@ function impact(moved){
   }
   if (board.animate) { const a = 3.5 * pow; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${ax * a}px,${ay * a}px)`, offset:0.22}, {transform:`translate(${-ax * a * 0.55}px,${-ay * a * 0.55}px)`, offset:0.5}, {transform:`translate(${ax * a * 0.25}px,${ay * a * 0.25}px)`, offset:0.75}, {transform:'translate(0,0)'}], {duration:300, easing:'ease-out'}); }
   snd.land(pow);
-  if (navigator.vibrate) { try { navigator.vibrate(Math.round(16 * pow)); } catch(e){} }
+  buzz(Math.round(16 * pow));
 }
 const elAt = p => { const x = G.g[p[0]][p[1]]; return x ? G.els.get(x.id) : null; };
 
@@ -798,7 +808,7 @@ function wrong(a, p, why){
   G.time = Math.max(0, G.time - PENALTY * 1000);
   floatText(`-${PENALTY}초`, cx(p[1]), cy(p[0]), 'bad');
   const tm = $('#timer'); tm.classList.remove('hit'); void tm.offsetWidth; tm.classList.add('hit'); setTimeout(() => tm.classList.remove('hit'), 450);
-  if (navigator.vibrate) { try { navigator.vibrate([18, 40, 18]); } catch(e){} }
+  buzz([18, 40, 18]);
   if (why) toast(why);
   clock();
 }
@@ -820,7 +830,7 @@ function match(a, b, path){
     const cg = Math.min(G.combo, COMBO_MAX); S.coins += cg; save();
     comboFx(G.combo, cg, (cx(a[1]) + cx(b[1])) / 2, Math.min(cy(a[0]), cy(b[0])));
   }
-  if (navigator.vibrate) { try { navigator.vibrate([14, 30, 22]); } catch(e){} }
+  buzz([14, 30, 22]);
   hud();
   if (G.left === 0) { G.over = true; G.run = false; setTimeout(win, 520); return; }
   if (G.mode !== 'none') {
@@ -1111,6 +1121,21 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 
 // ── 화면 밖으로 나가면 멈추고, iOS 확대·길게 누르기를 막아요 ──
 document.addEventListener('visibilitychange', () => { if (document.hidden && !G.over && !sheetOpen() && G.run) $('#bPause').click(); });
+// 앱의 뒤로 버튼: 열린 창 닫기(게임 중이면 이어 하기, 끝난 판이면 지도로) → 게임 중이면 잠깐 멈춤 → 지도에서는 2초 안에 한 번 더 누르면 앱을 닫아요.
+let exitAt = 0;
+if (NATIVE && CAP.Plugins && CAP.Plugins.App) {
+  const A = CAP.Plugins.App;
+  A.addListener('backButton', () => {
+    const onMap = document.body.classList.contains('map');
+    if (sheetOpen()) { if (onMap) veil.classList.remove('on'); else if (G.over) showMap(); else if (firstLv) { const l = firstLv; firstLv = 0; start(l); } else closeSheet(); return; }
+    if (!onMap) { if (G.over) showMap(); else if (G.run) $('#bPause').click(); return; }
+    const now = Date.now();
+    if (now - exitAt < 2000) { A.exitApp(); return; }
+    exitAt = now; toast('한 번 더 누르면 나가요');
+  });
+  A.addListener('pause', () => { musicStop(); if (!G.over && !sheetOpen() && G.run) $('#bPause').click(); });
+  A.addListener('resume', () => { if (AC && S.music) musicStart(); });
+}
 addEventListener('resize', () => { if (G.g) layout(); if (document.body.classList.contains('map')) buildMap(); });
 for (const ev of ['contextmenu','selectstart','dragstart','gesturestart']) document.addEventListener(ev, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (!e.target.closest('#veil,#mScroll')) e.preventDefault(); }, {passive:false});
