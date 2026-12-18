@@ -381,6 +381,10 @@ body.warm .nd.lock .cap{background:linear-gradient(180deg,#EFE0C8,#D2BA98);text-
 body.warm .nd .cap{box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -7px 0 #3F9E2C,0 0 0 4px #fff,0 5px 0 4px #EADCC8,0 13px 10px rgba(140,70,0,.38)}
 body.warm .nd .pin{color:#8A4B1E}
 body.warm .link{color:var(--ink-l)}
+
+/* 10단계 보너스 배지: 버튼 오른쪽 위에 붙여요(길가에 따로 놓던 상자 대신) */
+.nd .bonus{position:absolute;right:-26px;top:30px;height:24px;padding:1px 4px 0 8px;border-radius:12px;display:flex;align-items:center;gap:2px;font-size:13px;color:#FFF8E6;white-space:nowrap;background:linear-gradient(180deg,var(--navy1),var(--navy2));box-shadow:inset 0 0 0 1.5px var(--rim),0 0 0 2.5px #fff,0 3px 4px rgba(120,60,0,.3)}
+.nd .bonus img{width:18px;height:18px;display:block}
 </style>
 </head>
 <body>
@@ -961,8 +965,6 @@ function buildMap(){
   for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy + 8}" rx="${b.rx}" ry="${b.ry}" fill="#F0A41B"/>`;
   for (const b of bays) g += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" fill="#FCEAD8"/>`;
   g += road('#EFA117', RW * 2 + 6, 'transform="translate(0,6)"') + road('#FFE873', RW * 2) + road('#FFF2A8', 8, `stroke-dasharray="22 ${STEP - 22}" opacity=".75"`);
-  // 터에서 길로 이어지는 분홍 디딤돌
-  for (const b of bays) for (let k = 0; k < 3; k++) { const sx = b.edge - b.e * (30 - k * 17), sy = b.cy + 26 - k * 5; g += `<rect x="${sx - 7}" y="${sy - 3.5}" width="14" height="9" rx="4" fill="#F4A0AD"/><rect x="${sx - 7}" y="${sy - 6}" width="14" height="9" rx="4" fill="#FBC6CE"/>`; }
   g += '</svg>';
 
   // 소품: 발판·길과 서로 겹치지 않는 자리에만 놓고, 아래 있는 것이 위 것을 가리게 y 순서로 그려요.
@@ -976,17 +978,14 @@ function buildMap(){
     block.push(r); props.push({k, x, y, w, cls}); return true;
   };
   if (ART) {
-    for (let i = 10; i <= N; i += 10) { const [x, y] = pos(i), far = x > cx0 ? -1 : 1, cls = S.stars[i] ? ' got' : '';
-      for (const [dx, dy] of [[100, 40], [-100, 40], [118, 10], [-118, 10], [130, 74], [-130, 74], [150, -10], [-150, -10]]) if (put('j-chest', x + far * dx, y + dy, 76, cls)) break; }
-    const HOUSE = ['j-f-strawberry', 'j-house3', 'j-f-orange', 'j-f-watermelon', 'j-f-apple', 'j-f-lemon', 'j-house4', 'j-house2'], SMALL = ['j-tree', 'j-cube-o', 'j-tree', 'j-cube-g', 'j-car'];
+    const HOUSE = ['j-f-strawberry', 'j-house3', 'j-f-orange', 'j-f-watermelon', 'j-f-apple', 'j-f-lemon', 'j-house4', 'j-house2'], SMALL = ['j-tree'];   // 터에는 집과 나무만(젤리 조각·자동차·상자는 떠 보여서 뺐어요)
     const SIZE = {'j-house1':132, 'j-house2':134, 'j-house3':124, 'j-house4':134, 'j-f-strawberry':144, 'j-f-orange':140, 'j-f-apple':140, 'j-f-watermelon':146, 'j-f-lemon':132, 'j-tree':62, 'j-cube-o':58, 'j-cube-g':44, 'j-car':62};
     bays.forEach((b, n) => {
       // 터마다 같은 짜임: 가운데 큰 집, 위에 나무, 아래에 작은 집이나 젤리 조각, 길 쪽에 작은 것 하나
-      const vis = cx0 - b.e * CW / 2, span = Math.abs(b.edge - vis), mid = (b.edge + vis) / 2, h1 = HOUSE[n % HOUSE.length], s1 = SMALL[(n * 2 + 1) % SMALL.length];
+      const vis = cx0 - b.e * CW / 2, span = Math.abs(b.edge - vis), mid = (b.edge + vis) / 2, h1 = HOUSE[n % HOUSE.length];
       put(h1, mid + b.e * span * 0.03, b.cy + 54, Math.min(SIZE[h1], span * 0.76));        // 터의 주인공: 디테일이 보이는 크기의 과일 집 하나
       put('j-tree', mid - b.e * span * 0.3, b.cy - STEP * 0.78, 54);
-      put(s1, mid - b.e * span * 0.26, b.cy + STEP * 1.1, SIZE[s1] * 0.9);
-      put('j-cube-g', b.edge - b.e * 34, b.cy - STEP * 0.62, 38);
+      put('j-tree', mid - b.e * span * 0.28, b.cy + STEP * 1.1, 46);
       // 넓은 화면: 터 바깥쪽에도 집과 나무
       for (let c = 0, ox = CW / 2 + 130; ox < WW / 2 + 40; c++, ox += 190) for (const side of [-1, 1]) {
         const v = rnd(n * 7 + c, side + 5), kk = v < 0.5 ? HOUSE[(n + c * 2 + (side > 0 ? 3 : 0)) % HOUSE.length] : SMALL[(n + c) % SMALL.length];
@@ -998,10 +997,10 @@ function buildMap(){
   let h = g;
   for (const q of props) if (q.plot) h += `<span class="plot" style="left:${q.x}px;top:${q.y - 6}px;width:${q.w * 1.7}px;height:${q.w * 0.8}px"></span>`;
   for (const q of props) { const big = /house|j-f-/.test(q.k), sw = q.w * (q.k.includes('tree') ? 0.46 : big ? 1 : 0.82); h += `<span class="sh${big ? ' big' : ''}" style="left:${q.x + (big ? q.w * 0.05 : 0)}px;top:${q.y - (big ? q.w * 0.06 : 0)}px;width:${sw}px;height:${Math.max(8, sw * (big ? 0.36 : 0.22))}px"></span>`; }   // 집은 터에 앉아 보이게 넓고 부드러운 그림자
-  for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'j-chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.95}px">+${CHEST}${ic('coin')}</span>`; }
+  for (const q of props) h += `<img class="dc${q.cls}" src="assets/${q.k}.webp${AV}" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`;
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
-    const gb = '';   // 방향 배지는 뺐어요(시작 시트와 판 가운데 안내에서 알려 줘요)
+    const gb = (i % 10 === 0 && !st) ? `<span class="bonus">+${CHEST}${ic('coin')}</span>` : '';   // 10단계마다 첫 성공 보너스: 버튼에 붙는 작은 배지
     const ss = lock ? '' : `<span class="ss">${[0,1,2].map(j => `<i class="${j < st ? '' : 'off'}">${ic('star')}</i>`).join('')}</span>`;
     h += `<button class="nd${lock ? ' lock' : ''}${cur ? ' cur' : ''}" data-lv="${i}" aria-label="Level ${i}" style="left:${x}px;top:${y}px"><span class="cap"><span class="n" style="transform:translateX(${(-numDx(String(i))).toFixed(2)}px)">${i}</span></span>${gb}${ss}${cur ? `<span class="pin ${x > cx0 ? 'l' : 'r'}">여기!</span>` : ''}</button>`;
   }
