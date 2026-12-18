@@ -64,22 +64,22 @@ img{pointer-events:none;-webkit-user-drag:none}
 .bars{display:flex;gap:5px}.bars i{width:6px;height:16px;border-radius:3px;background:#fff;box-shadow:0 2px 0 rgba(40,110,180,.55)}
 /* 남은 시간 */
 #timer{position:relative;flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;gap:10px;padding:0 16px 0 46px;margin-left:12px}
-#timer{margin-left:0 !important;padding-left:60px !important}
-#timer .ic{position:absolute;left:-1px;top:50%;width:56px;height:56px;margin-top:-28px;display:grid;place-items:center;font-size:36px}
+#hud .row:first-child .chip:first-child{margin-left:2.1px}   /* Level 칩 왼쪽 끝 = 아래 시계 그림의 보이는 왼쪽 끝 */
+#timer .ic{position:absolute;left:-14px;top:50%;width:56px;height:56px;margin-top:-28px;display:grid;place-items:center;font-size:36px}
 #timer .ic img{width:56px;height:56px;object-fit:contain}
 #time{font-size:31px;font-variant-numeric:tabular-nums;min-width:84px}
 #timer.low #time{color:#FFB0A6;animation:beat .5s infinite alternate}
 #timer.low .ic{animation:ring .25s infinite alternate}
 #timer.hit{animation:thit .42s}
 #timer.hit #time{color:#FF8A7A}
-#coins.gain{animation:tgain .44s cubic-bezier(.3,1.6,.5,1)}
+#coins.gain .ic{animation:tgain .3s cubic-bezier(.3,1.6,.5,1)}
 #coins.gain .num{color:#FFE566}
-@keyframes tgain{30%{transform:scale(1.14,1.18)}60%{transform:scale(.96,.94)}}
+@keyframes tgain{35%{transform:scale(1.28)}70%{transform:scale(.94)}}
+.cfly{position:fixed;left:0;top:0;z-index:60;width:26px;height:26px;font-size:22px;line-height:26px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(120,60,0,.35))}
+.cfly img{display:block;width:26px;height:26px}
 .float.combo{z-index:12;display:flex;align-items:center;gap:5px;font-size:27px;color:#FFE94A;text-shadow:2px 0px 0 #14456E,-2px 0px 0 #14456E,0px 2px 0 #14456E,0px -2px 0 #14456E,1.5px 1.5px 0 #14456E,-1.5px 1.5px 0 #14456E,1.5px -1.5px 0 #14456E,-1.5px -1.5px 0 #14456E,0 4.5px 0 #14456E,0 0 16px rgba(255,226,70,.9);animation:comboUp 1.05s forwards}
 .float.combo b{font-size:1.5em;font-weight:inherit;letter-spacing:-1px}
 .float.combo i{font-style:normal}
-.float.combo small{display:flex;align-items:center;gap:.2em;font-size:.6em;color:#fff;background:linear-gradient(180deg,#FFB93C,#F08A12);border-radius:1em;padding:.22em .62em .16em .26em;line-height:1;text-shadow:0 1.5px 0 rgba(150,70,0,.7);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2.5px 0 #B9610A}
-.float.combo small img{width:1.25em;height:1.25em;display:block;margin-top:-.08em}
 .float.combo.c2{color:#FFC23C;text-shadow:2px 0px 0 #8A3A06,-2px 0px 0 #8A3A06,0px 2px 0 #8A3A06,0px -2px 0 #8A3A06,1.5px 1.5px 0 #8A3A06,-1.5px 1.5px 0 #8A3A06,1.5px -1.5px 0 #8A3A06,-1.5px -1.5px 0 #8A3A06,0 4.5px 0 #8A3A06,0 0 18px rgba(255,170,40,.95)}
 .float.combo.c3{color:#FFD9E4;text-shadow:2px 0px 0 #C2185B,-2px 0px 0 #C2185B,0px 2px 0 #C2185B,0px -2px 0 #C2185B,1.5px 1.5px 0 #C2185B,-1.5px 1.5px 0 #C2185B,1.5px -1.5px 0 #C2185B,-1.5px -1.5px 0 #C2185B,0 4.5px 0 #C2185B,0 0 20px rgba(255,110,160,1)}
 @keyframes comboUp{
@@ -552,6 +552,7 @@ const snd = {
   match: n => sfx(t => { const f = PENTA[Math.min(Math.max(n, 1) - 1, 5)] * .75;
     noise(sfxBus, t, .04, .09, 'lowpass', 900); voice(sfxBus, 260, t, .09, 'sine', .22, {f2:620, ft:.06});          // 폭(둥글게)
     voice(sfxBus, f, t + .03, .2, 'sine', .13); voice(sfxBus, f * 1.5, t + .09, .22, 'sine', .075); }),             // 딩-동(부드럽게)
+  coin: i => sfx(t => voice(sfxBus, 700 + Math.min(i, 6) * 45, t, .07, 'sine', .055, {f2:980 + Math.min(i, 6) * 45, ft:.05})),   // 코인이 닿을 때 작은 '톡'
   no: () => sfx(t => { voice(sfxBus, 230, t, .12, 'triangle', .16, {f2:160}); voice(sfxBus, 172, t + .1, .2, 'triangle', .16, {f2:108}); noise(sfxBus, t, .05, .09, 'lowpass', 600); }),
   land: p => sfx(t => { voice(sfxBus, 300, t, .09, 'sine', .2 * p, {f2:620, ft:.055}); voice(sfxBus, 620, t + .055, .16, 'sine', .13 * p, {f2:430, ft:.12}); voice(sfxBus, 1240, t + .01, .06, 'triangle', .035 * p); noise(sfxBus, t, .025, .05 * p, 'bandpass', 2400, 1.2); }),   // 통! (위로 튀었다 가라앉는 음)
   mix: () => sfx(t => { noise(sfxBus, t, .36, .16, 'bandpass', 500, 1.2, 3400); [0,1,2,3,4].forEach(i => voice(sfxBus, PENTA[i + 2], t + .05 + i * .045, .09, 'triangle', .075)); }),
@@ -732,7 +733,7 @@ function edu(mode){
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const starsNow = () => { const f = G.time / G.total; return f >= 0.55 ? 3 : f >= 0.30 ? 2 : 1; };
 function hud(){
-  $('#left').textContent = G.left; $('#lv').textContent = S.level; $('#coin').textContent = S.coins;
+  $('#left').textContent = G.left; $('#lv').textContent = S.level; $('#coin').textContent = S.coins - coinLag;
   for (const k of ['undo','shuffle','hint']) {
     const b = $('#t' + k[0].toUpperCase() + k.slice(1)), c = b.querySelector('.cnt');
     if (S[k] > 0) { c.className = 'cnt'; c.textContent = S[k]; }
@@ -871,11 +872,30 @@ function comboFx(n, cg, x, y){
   const W = G.C * G.w, cs = 1 + Math.min(n - 2, 6) * 0.075, mg = Math.min(W / 2, 112 * cs * 1.1); x = Math.max(mg, Math.min(W - mg, x)); y = Math.max(G.hh * 0.9, y);   // 커진 글자가 판 밖으로 잘리지 않게
   board.querySelectorAll('.float.combo').forEach(o => o.remove());   // 빠르게 이어 칠 때 글자가 겹쳐 쌓이지 않게
   const f = document.createElement('div'); f.className = 'float combo ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
-  f.innerHTML = `<b>×${n}</b><i>콤보</i><small>${ic('coin')}+${cg}</small>`;
+  f.innerHTML = `<b>×${n}</b><i>콤보</i>`; coinFly(cg, x, y);
   const r = document.createElement('div'); r.className = 'cring ' + (n >= 7 ? 'c3' : n >= 4 ? 'c2' : 'c1');
   for (const o of [f, r]) { o.style.setProperty('--x', x + 'px'); o.style.setProperty('--y', y + 'px'); o.style.setProperty('--cs', cs.toFixed(3)); board.appendChild(o); }
   setTimeout(() => f.remove(), 1080); setTimeout(() => r.remove(), 480);
-  const tm = $('#coins'); tm.classList.remove('gain'); void tm.offsetWidth; tm.classList.add('gain'); setTimeout(() => tm.classList.remove('gain'), 460);
+}
+let coinLag = 0;   // 아직 날아가는 중이라 위쪽 숫자에 더해지지 않은 코인
+function coinFly(cg, x, y){
+  const br = board.getBoundingClientRect(), tr = $('#coins .ic').getBoundingClientRect(), k = Math.min(cg, 7), chip = $('#coins');
+  const sx = br.left + x, sy = br.top + y - 6, tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+  coinLag += cg; $('#coin').textContent = S.coins - coinLag;
+  for (let i = 0; i < k; i++) {
+    const share = Math.floor(cg / k) + (i < cg % k ? 1 : 0), c = document.createElement('span'); c.className = 'cfly'; c.innerHTML = ic('coin');
+    const ang = Math.random() * Math.PI * 2, d = 26 + Math.random() * 30, mx = sx + Math.cos(ang) * d, my = sy + Math.sin(ang) * d * 0.8;
+    const land = () => { c.remove(); coinLag = Math.max(0, coinLag - share); $('#coin').textContent = S.coins - coinLag;
+      chip.classList.remove('gain'); void chip.offsetWidth; chip.classList.add('gain'); snd.coin(i); };
+    document.body.appendChild(c);
+    if (!c.animate) { setTimeout(land, 200 + i * 55); continue; }
+    c.animate([
+      {transform:`translate(${sx}px,${sy}px) translate(-50%,-50%) scale(.3)`, opacity:0, offset:0},
+      {transform:`translate(${mx}px,${my}px) translate(-50%,-50%) scale(1.15)`, opacity:1, offset:.26, easing:'cubic-bezier(.6,0,.9,.5)'},
+      {transform:`translate(${tx}px,${ty}px) translate(-50%,-50%) scale(.72)`, opacity:1, offset:1}
+    ], {duration:470, delay:90 + i * 55, fill:'both', easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish = land;
+  }
+  setTimeout(() => chip.classList.remove('gain'), 90 + k * 55 + 470 + 460);
 }
 function floatText(t, x, y, color){
   const f = document.createElement('div'); f.className = 'float'; f.textContent = t; if (color) f.classList.add(color);
