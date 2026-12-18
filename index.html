@@ -323,6 +323,18 @@ body.map #app{visibility:hidden}
 /* ── 단계 숫자: 버튼 윗면(아래 두께 7px 제외)의 정가운데. 세로는 서체 치우침만큼 내리고, 가로는 숫자마다 잰 값으로 옮겨요 ── */
 .nd .cap{padding:3.5px 0 7px;font-size:29px;letter-spacing:-1.5px}
 .nd .cap .n{display:block;line-height:1}
+
+/* ── 타일이 내려올 때: 가볍게 미끄러져 와서 젤리처럼 탱글하게 출렁여요 ── */
+.tile{transition:transform .2s cubic-bezier(.35,0,.7,.45)}
+.tile.land .tf{animation:jelly .6s cubic-bezier(.3,.6,.4,1) both;animation-delay:var(--ld,0ms);transform-origin:var(--ox) var(--oy)}
+@keyframes jelly{
+  0%{transform:translate(calc(var(--ax) * 1.5px),calc(var(--ay) * 1.5px)) scale(var(--j1x),var(--j1y))}
+  24%{transform:translate(calc(var(--ax) * -3px),calc(var(--ay) * -3px)) scale(var(--j2x),var(--j2y))}
+  48%{transform:translate(calc(var(--ax) * 1px),calc(var(--ay) * 1px)) scale(var(--j3x),var(--j3y))}
+  72%{transform:translate(calc(var(--ax) * -.6px),calc(var(--ay) * -.6px)) scale(var(--j4x),var(--j4y))}
+  100%{transform:scale(1)}
+}
+.dust{width:11px;height:11px;margin:-5.5px;background:rgba(255,255,255,.85)}
 </style>
 </head>
 <body>
@@ -451,7 +463,7 @@ const snd = {
     voice(sfxBus, f, t + .03, .24, 'triangle', .17); voice(sfxBus, f * 2, t + .03, .16, 'sine', .055); voice(sfxBus, f * 1.5, t + .1, .28, 'triangle', .11);   // 딩-동
     voice(sfxBus, f * 4, t + .17, .14, 'sine', .03); noise(sfxBus, t + .1, .12, .03, 'highpass', 7000); }),                               // 반짝
   no: () => sfx(t => { voice(sfxBus, 230, t, .12, 'triangle', .16, {f2:160}); voice(sfxBus, 172, t + .1, .2, 'triangle', .16, {f2:108}); noise(sfxBus, t, .05, .09, 'lowpass', 600); }),
-  land: p => sfx(t => { voice(sfxBus, 155, t, .17, 'sine', .36 * p, {f2:46, ft:.12}); noise(sfxBus, t, .07, .2 * p, 'lowpass', 900, .7); noise(sfxBus, t, .03, .06 * p, 'highpass', 3500); }),
+  land: p => sfx(t => { voice(sfxBus, 300, t, .09, 'sine', .2 * p, {f2:620, ft:.055}); voice(sfxBus, 620, t + .055, .16, 'sine', .13 * p, {f2:430, ft:.12}); voice(sfxBus, 1240, t + .01, .06, 'triangle', .035 * p); noise(sfxBus, t, .025, .05 * p, 'bandpass', 2400, 1.2); }),   // 통! (위로 튀었다 가라앉는 음)
   mix: () => sfx(t => { noise(sfxBus, t, .36, .16, 'bandpass', 500, 1.2, 3400); [0,1,2,3,4].forEach(i => voice(sfxBus, PENTA[i + 2], t + .05 + i * .045, .09, 'triangle', .075)); }),
   hint: () => sfx(t => { [5,7,8,9].forEach((k, i) => voice(sfxBus, PENTA[k], t + i * .06, .24, 'sine', .085)); noise(sfxBus, t + .1, .2, .025, 'highpass', 8000); }),
   click: () => sfx(t => { voice(sfxBus, 720, t, .05, 'triangle', .1, {f2:520}); noise(sfxBus, t, .012, .04, 'highpass', 4000); }),
@@ -556,37 +568,36 @@ function sync(intro){
 // 떨어진 타일이 닿는 순간: 납작해졌다 튀고, 닿은 자리에 먼지·흰 섬광, 판이 그 방향으로 쿵.
 function impact(moved){
   if (!moved.length || !VEC[G.mode]) return;
-  const [ax, ay] = VEC[G.mode], far = Math.max(...moved.map(m => m.n)), pow = Math.min(1, 0.55 + far * 0.15);
-  for (const m of moved) {
-    const s = m.el.style, q = 0.3 * pow; m.el.classList.remove('fall');
-    s.setProperty('--ox', ax < 0 ? '0%' : ax > 0 ? '100%' : '50%'); s.setProperty('--oy', ay < 0 ? '0%' : ay > 0 ? '100%' : '50%');
-    s.setProperty('--qx', ax ? 1 - q : 1 + q * 0.7); s.setProperty('--qy', ay ? 1 - q : 1 + q * 0.7);
-    s.setProperty('--rx', ax ? 1 + q * 0.35 : 1 - q * 0.2); s.setProperty('--ry', ay ? 1 + q * 0.35 : 1 - q * 0.2);
-    m.el.classList.remove('land'); void m.el.offsetWidth; m.el.classList.add('land');
-    setTimeout(() => m.el.classList.remove('land'), 320);
-  }
-  // 줄마다 맨 앞(닿는 쪽) 타일 자리에만 먼지와 섬광
-  const lead = new Map();
-  for (const m of moved) { const k = ax ? m.r : m.c, v = ax ? m.c * ax : m.r * ay; if (!lead.has(k) || v > lead.get(k).v) lead.set(k, {v, m}); }
-  for (const {m} of lead.values()) {
-    const x = (m.c - 0.5) * G.w + ax * G.w * 0.5, y = (m.r - 1) * G.hh + (G.w + G.hh) / 4 + ay * G.hh * 0.5;
-    const hl = document.createElement('div'); hl.className = 'hitline';
-    const L = G.w * 1.05, T = Math.max(4, G.w * 0.13);
-    hl.style.width = (ay ? L : T) + 'px'; hl.style.height = (ay ? T : L) + 'px';
-    const tf = `translate(${x - (ay ? L : T) / 2}px,${y - (ay ? T : L) / 2}px)`; hl.style.transform = tf; hl.style.setProperty('--tf', tf);
-    board.appendChild(hl); setTimeout(() => hl.remove(), 240);
-    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+  const [ax, ay] = VEC[G.mode], far = Math.max(...moved.map(m => m.n)), pow = Math.min(1, 0.6 + far * 0.14);
+  // 줄마다 닿는 쪽부터 순서를 매겨, 젤리처럼 출렁임이 뒤 타일로 차례차례 번지게 해요.
+  const lines = new Map();
+  for (const m of moved) { const k = ax ? m.r : m.c; if (!lines.has(k)) lines.set(k, []); lines.get(k).push(m); }
+  for (const list of lines.values()) {
+    list.sort((p, q) => ax ? (q.c - p.c) * ax : (q.r - p.r) * ay);
+    list.forEach((m, rank) => {
+      const s = m.el.style, q = 0.24 * pow * Math.max(0.55, 1 - rank * 0.12); m.el.classList.remove('fall');
+      s.setProperty('--ox', ax < 0 ? '0%' : ax > 0 ? '100%' : '50%'); s.setProperty('--oy', ay < 0 ? '0%' : ay > 0 ? '100%' : '50%');
+      // 가는 방향으로 눌렸다(1) → 반대로 늘어났다(2) → 살짝 다시 눌렸다(3) → 살짝 늘어났다(4) → 제자리. 옆으로는 반대로 부풀어요.
+      const along = [1 - q, 1 + q * 0.5, 1 - q * 0.24, 1 + q * 0.1], across = [1 + q * 0.62, 1 - q * 0.3, 1 + q * 0.14, 1 - q * 0.05];
+      along.forEach((v, i) => { s.setProperty('--j' + (i + 1) + 'x', ax ? v : across[i]); s.setProperty('--j' + (i + 1) + 'y', ay ? v : across[i]); });
+      s.setProperty('--ax', ax); s.setProperty('--ay', ay); s.setProperty('--ld', (rank * 26) + 'ms');
+      m.el.classList.remove('land'); void m.el.offsetWidth; m.el.classList.add('land');
+      setTimeout(() => m.el.classList.remove('land'), 640 + rank * 26);
+    });
+    // 닿는 자리에 가벼운 흰 퐁 두 개
+    const m = list[0], x = (m.c - 0.5) * G.w + ax * G.w * 0.5, y = (m.r - 1) * G.hh + (G.w + G.hh) / 4 + ay * G.hh * 0.5;
+    for (const side of [-1, 1]) for (let i = 0; i < 2; i++) {
       const dd = document.createElement('div'); dd.className = 'dust';
-      const px = -ay * side, py = ax * side, spread = G.w * (0.35 + i * 0.3 + Math.random() * 0.15), back = G.w * (0.14 + i * 0.14);
-      dd.style.setProperty('--x0', (x + px * G.w * 0.2) + 'px'); dd.style.setProperty('--y0', (y + py * G.w * 0.2) + 'px');
+      const px = -ay * side, py = ax * side, spread = G.w * (0.3 + i * 0.26 + Math.random() * 0.12), back = G.w * (0.2 + i * 0.16);
+      dd.style.setProperty('--x0', (x + px * G.w * 0.18) + 'px'); dd.style.setProperty('--y0', (y + py * G.w * 0.18) + 'px');
       dd.style.setProperty('--x1', (x + px * spread - ax * back) + 'px'); dd.style.setProperty('--y1', (y + py * spread - ay * back) + 'px');
-      dd.style.animationDelay = (i * 30) + 'ms';
-      board.appendChild(dd); setTimeout(() => dd.remove(), 460);
+      dd.style.animationDelay = (i * 40) + 'ms';
+      board.appendChild(dd); setTimeout(() => dd.remove(), 480);
     }
   }
-  if (board.animate) { const a = 9 * pow; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${ax * a}px,${ay * a}px)`, offset:0.25}, {transform:`translate(${-ax * a * 0.4}px,${-ay * a * 0.4}px)`, offset:0.6}, {transform:'translate(0,0)'}], {duration:240, easing:'ease-out'}); }
+  if (board.animate) { const a = 3.5 * pow; board.animate([{transform:'translate(0,0)'}, {transform:`translate(${ax * a}px,${ay * a}px)`, offset:0.22}, {transform:`translate(${-ax * a * 0.55}px,${-ay * a * 0.55}px)`, offset:0.5}, {transform:`translate(${ax * a * 0.25}px,${ay * a * 0.25}px)`, offset:0.75}, {transform:'translate(0,0)'}], {duration:300, easing:'ease-out'}); }
   snd.land(pow);
-  if (navigator.vibrate) { try { navigator.vibrate(Math.round(34 * pow)); } catch(e){} }
+  if (navigator.vibrate) { try { navigator.vibrate(Math.round(16 * pow)); } catch(e){} }
 }
 const elAt = p => { const x = G.g[p[0]][p[1]]; return x ? G.els.get(x.id) : null; };
 
@@ -721,7 +732,7 @@ function match(a, b, path){
   if (G.left === 0) { G.over = true; G.run = false; setTimeout(win, 520); return; }
   if (G.mode !== 'none') {
     SC.gravity(G.g, G.mode); G.busy = true;
-    setTimeout(() => { const moved = sync(), v = VEC[G.mode]; for (const m of moved) { m.el.style.setProperty('--fx', v[0] ? 1.14 : 0.92); m.el.style.setProperty('--fy', v[1] ? 1.14 : 0.92); m.el.classList.add('fall'); } setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 170 : 0); }, 170);
+    setTimeout(() => { const moved = sync(), v = VEC[G.mode]; for (const m of moved) { m.el.style.setProperty('--fx', v[0] ? 1.1 : 0.94); m.el.style.setProperty('--fy', v[1] ? 1.1 : 0.94); m.el.classList.add('fall'); } setTimeout(() => { impact(moved); G.busy = false; stuck(); }, moved.length ? 200 : 0); }, 170);
   } else stuck();
 }
 // 이을 수 있는 짝이 하나도 없으면 다시 섞어 주지 않고 게임 오버예요(직접 '섞기'를 쓰면 살아날 수 있어요).
