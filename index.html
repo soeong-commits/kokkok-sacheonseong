@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 img{pointer-events:none;-webkit-user-drag:none}
 .num{font-weight:800;line-height:1}
 
-#floor,#mInner{background-color:var(--grass);background-image:var(--tufts);background-size:260px 300px}
+#floor{background-color:var(--grass);background-image:var(--tufts);background-size:260px 300px}
 #floor{position:fixed;inset:0;z-index:-1}
 #app{position:relative;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 12px 0}
 
@@ -153,7 +153,8 @@ img{pointer-events:none;-webkit-user-drag:none}
 #tools{flex:none;display:flex;justify-content:center;gap:clamp(22px,9vw,46px);padding:4px 0 calc(env(safe-area-inset-bottom) + 12px)}
 .tool{position:relative;width:74px;display:flex;flex-direction:column;align-items:center;gap:9px}
 .tool .orb{width:68px;height:68px;display:grid;place-items:center;font-size:34px}
-.tool .orb img{width:46px;height:46px;object-fit:contain}
+.tool .orb>span{display:grid;place-items:center;line-height:0}
+.tool .orb img{display:block;width:46px;height:46px;object-fit:contain}
 .tool .cnt{position:absolute;right:-3px;top:-5px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:linear-gradient(180deg,#FF8262,#EF3F45);color:#fff;font-size:15px;line-height:25px;text-align:center;text-shadow:0 1px 0 rgba(140,20,30,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 3px 4px rgba(110,20,30,.4)}
 .tool .cnt.buy{background:linear-gradient(180deg,var(--green1),var(--green2));text-shadow:0 1px 0 rgba(30,110,20,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 4px rgba(20,80,10,.4)}
 .tool .lb{font-size:13px;color:#fff;text-shadow:0 1.5px 0 rgba(40,90,10,.65),0 0 6px rgba(40,90,10,.45)}
@@ -208,14 +209,14 @@ img{pointer-events:none;-webkit-user-drag:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
 /* ── 단계 지도 ── */
-#map{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:var(--grass)}
+#map{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#FFC233}
 body.map #map{display:flex}
 body.map #app{visibility:hidden}
 #mHud{position:absolute;right:12px;top:0;display:flex;padding:calc(env(safe-area-inset-top) + 14px) 0 0;z-index:2;pointer-events:none}
 .pills{display:flex;gap:10px;align-items:center}
 #mScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none}
 #mScroll::-webkit-scrollbar{display:none}
-#mInner{position:relative;width:100%;overflow:hidden}
+#mInner{position:relative;width:100%;overflow:hidden;background:#FFC233}
 #mInner>svg{position:absolute;left:0;top:0;pointer-events:none}
 .water{position:absolute;left:0;right:0;background:#3EC1F5;
   background-image:radial-gradient(ellipse 44px 12px at 28% 38%,#8ADCFA 0 60%,transparent 62%),radial-gradient(ellipse 62px 14px at 76% 72%,#62CFF8 0 60%,transparent 62%);background-size:250px 80px}
@@ -223,20 +224,20 @@ body.map #app{visibility:hidden}
 .nd .cap{
   position:absolute;left:3px;top:0;width:60px;height:54px;border-radius:19px;display:grid;place-items:center;font-size:27px;letter-spacing:-1.5px;color:#fff;text-shadow:0 2px 0 rgba(35,110,25,.6);
   background:linear-gradient(180deg,var(--green1),var(--green2));
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(20,70,0,.35);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(150,78,0,.32);
 }
 .nd .cap::before{content:"";position:absolute;left:9px;top:6px;width:12px;height:7px;border-radius:50%;background:rgba(255,255,255,.8);transform:rotate(-24deg)}
-.nd:active .cap{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--green-d),0 3px 0 #2E7D20,0 6px 6px rgba(20,70,0,.35)}
-.nd.lock .cap{background:linear-gradient(180deg,#D3DDE8,#A9B8C9);text-shadow:0 2px 0 rgba(70,90,115,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 6px 0 #8195AC,0 8px 0 #6B7F97,0 14px 9px rgba(20,70,0,.3)}
+.nd:active .cap{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--green-d),0 3px 0 #2E7D20,0 6px 6px rgba(150,78,0,.32)}
+.nd.lock .cap{background:linear-gradient(180deg,#D3DDE8,#A9B8C9);text-shadow:0 2px 0 rgba(70,90,115,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 6px 0 #8195AC,0 8px 0 #6B7F97,0 14px 9px rgba(150,78,0,.28)}
 .nd.cur .cap{animation:cur .8s infinite alternate ease-in-out}
 @keyframes cur{
-  from{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 3px #FFE25A,0 0 10px 4px rgba(255,230,90,.7),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(20,70,0,.35)}
-  to{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 5px #FFE25A,0 0 24px 11px rgba(255,240,120,1),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(20,70,0,.35)}
+  from{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 3px #FFE25A,0 0 10px 4px rgba(255,230,90,.7),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(150,78,0,.32)}
+  to{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 5px #FFE25A,0 0 24px 11px rgba(255,240,120,1),0 6px 0 var(--green-d),0 8px 0 #2E7D20,0 14px 9px rgba(150,78,0,.32)}
 }
 .nd .ss{position:absolute;left:50%;top:66px;transform:translateX(-50%);display:flex}
 .nd .ss i{width:23px;height:23px;margin:0 -2px;display:grid;place-items:center;font-size:14px;font-style:normal}
 .nd .ss i img{width:23px;height:23px;object-fit:contain}
-.nd .ss i.off{filter:grayscale(1) brightness(1.5) opacity(.75)}
+.nd .ss i.off{filter:grayscale(1) brightness(1.6) opacity(.9)}
 .nd .ss i:nth-child(2){transform:translateY(4px)}
 .nd .gb{position:absolute;right:-7px;top:-10px;width:25px;height:25px;border-radius:50%;background:linear-gradient(180deg,#B7E7FF,#58AEEC);display:grid;place-items:center;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 2px 0 var(--sky-dd),0 4px 4px rgba(10,45,95,.3)}
 .nd .gb svg{position:static;width:14px;height:14px}
@@ -246,7 +247,8 @@ body.map #app{visibility:hidden}
 @keyframes pin{to{transform:translateX(-50%) translateY(-6px)}}
 .dc{position:absolute;transform:translate(-50%,-97%)}
 .dc.got{filter:saturate(.7) brightness(.97)}
-.sh{position:absolute;border-radius:50%;background:rgba(60,120,10,.28);transform:translate(-50%,-55%)}
+.sh{position:absolute;border-radius:50%;background:rgba(196,104,0,.3);transform:translate(-50%,-55%)}
+.plot{position:absolute;border-radius:50%;background:#FCE9D6;box-shadow:0 8px 0 #EFA11A;transform:translate(-50%,-62%)}
 .tag{position:absolute;transform:translate(-50%,-100%);height:26px;padding:0 9px 0 11px;border-radius:13px;font-size:14px;line-height:26px;white-space:nowrap;display:flex;align-items:center;gap:3px;animation:tag .7s infinite alternate ease-in-out}
 .tag img{width:20px;height:20px}
 @keyframes tag{to{transform:translate(-50%,-100%) translateY(-4px)}}
@@ -282,6 +284,28 @@ body.map #app{visibility:hidden}
 #edu .cap{line-height:37px}
 .tag{padding-top:1px}
 .reward{padding-top:2px}
+
+/* ── 단계 버튼: 어떤 바닥 위에서도 보이게 흰 테를 두른 볼록한 버튼. 끝낸 단계 초록, 지금 단계 산호색(빛+통통), 잠긴 단계 청회색 ── */
+.nd{width:72px;height:104px;margin:-32px 0 0 -36px}
+.nd .cap{
+  left:5px;top:0;width:62px;height:60px;border-radius:21px;font-size:29px;padding:0 0 7px;
+  background:linear-gradient(180deg,#B4F07E,#62CF42);text-shadow:0 2px 0 rgba(30,105,20,.65);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -7px 0 #3F9E2C,0 0 0 4px #fff,0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.38);
+}
+.nd:active .cap{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -4px 0 #3F9E2C,0 0 0 4px #fff,0 1px 0 4px #DDE3EC,0 6px 6px rgba(140,70,0,.38)}
+.nd.lock .cap{background:linear-gradient(180deg,#C9D6E6,#9DB0C6);text-shadow:0 2px 0 rgba(60,82,110,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -7px 0 #7389A3,0 0 0 4px #fff,0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.3)}
+.nd.cur .cap{background:linear-gradient(180deg,#FF9A72,#EE5A5E);text-shadow:0 2px 0 rgba(150,30,45,.6);animation:cur3 .7s infinite alternate ease-in-out}
+@keyframes cur3{
+  from{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 0 #B93045,0 0 0 4px #fff,0 0 0 7px #FFE25A,0 0 12px 8px rgba(255,236,110,.75),0 5px 0 4px #DDE3EC,0 13px 10px rgba(140,70,0,.38)}
+  to{transform:translateY(-4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -7px 0 #B93045,0 0 0 4px #fff,0 0 0 9px #FFE25A,0 0 26px 14px rgba(255,244,140,1),0 9px 0 4px #DDE3EC,0 18px 12px rgba(140,70,0,.38)}
+}
+.nd .cap::before{left:9px;top:7px}
+.nd .ss{top:74px}
+.nd .ss i{width:25px;height:25px;filter:drop-shadow(0 2px 1px rgba(140,70,0,.35))}
+.nd .ss i img{width:25px;height:25px}
+.nd .ss i.off{filter:grayscale(1) brightness(1.7) drop-shadow(0 2px 1px rgba(140,70,0,.3))}
+.nd .gb{right:-6px;top:-12px;width:27px;height:27px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 0 0 2.5px #fff,0 4px 4px rgba(10,45,95,.3)}
+.nd .pin{top:-58px}
 </style>
 </head>
 <body>
@@ -769,62 +793,85 @@ function lose(noMove){
 const mIn = $('#mInner'), mSc = $('#mScroll'), STEP = 124;
 const arrow = (rot, col) => `<svg viewBox="0 0 24 24"><path transform="rotate(${rot} 12 12)" d="M12 3.5v14M5.5 11.5l6.5 7 6.5-7" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let mapPos = () => [0, 0];
-// 풀밭 섬: 아래 물가에서 시작해 모랫길이 구불구불 올라가요. 화면 폭 전체가 풀밭이고(넓은 화면도), 길은 가운데 480px 안에서만 움직여요.
-const PROP = {'n-barrel':1.14, 'n-bush':1.04, 'n-fence':0.75, 'n-flowers':1.10, 'n-mushroom':1.11, 'n-rock':0.96, 'n-sign':1.04, 'n-stump':1.04, 'n-tree':1.08, 'n-tree2':1.21, 'n-tuft':0.97};   // 세로/가로
+// 젤리 마을 지도: 따뜻한 노랑·주황 바닥에 연노랑 길이 구불구불 올라가고, 길 옆 크림색 터에 젤리 집·나무·젤리 조각이 놓여요.
+const PROP = {'j-car':0.81, 'j-chest':1.09, 'j-cube-g':1.06, 'j-cube-o':0.80, 'j-f-apple':1.13, 'j-f-orange':1.04, 'j-f-strawberry':1.17, 'j-f-watermelon':1.07, 'j-house1':1.06, 'j-house2':1.19, 'j-house3':1.45, 'j-house4':1.09, 'j-tree':1.21, 'j-tree2':0.70};   // 세로/가로 (소품 그림 비율, tools/key.py 결과로 채워요)
 const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function buildMap(){
-  const N = Math.max(30, Math.ceil((S.max + 8) / 10) * 10), WW = mIn.clientWidth || innerWidth, CW = Math.min(WW, 480), cx0 = WW / 2, H = N * STEP + 360;
+  const N = Math.max(30, Math.ceil((S.max + 8) / 10) * 10), WW = mIn.clientWidth || innerWidth, CW = Math.min(WW, 480), cx0 = WW / 2, H = N * STEP + 320;
   mIn.style.height = H + 'px';
-  const pos = mapPos = i => [cx0 + Math.sin(i * 0.9 + 0.6) * CW * 0.22, H - 205 - (i - 1) * STEP];
-  // 땅: 플랫 풀밭 위에 선 없는 흙길(밝은 자갈 점), 아래·위 물가는 모래 띠 하나.
-  const botY = H - 92, topY = 120;
+  const pos = mapPos = i => [cx0 + Math.sin(i * 0.9 + 0.6) * CW * 0.22, H - 200 - (i - 1) * STEP];
+  const RW = 38;                                             // 길 반폭
+  // 바닥의 짙은 주황 얼룩(두 톤 바닥)
+  let g = `<svg width="${WW}" height="${H}">`;
+  for (let k = 0, y = 80; y < H; k++, y += 210) g += `<ellipse cx="${(rnd(k, 7) * WW).toFixed(0)}" cy="${y + rnd(k, 8) * 90}" rx="${150 + rnd(k, 9) * 130}" ry="${70 + rnd(k, 10) * 50}" fill="#F8AE1C" opacity=".55"/>`;
+  // 크림색 터: 발판 반대쪽(넓은 쪽)에 길에서 살짝 떨어져서. 길보다 먼저 그려서 겹치면 길이 위로 와요.
+  const plots = [];
+  for (let i = 1; i <= N; i++) {
+    const [x, y] = pos(i), far = x > cx0 ? -1 : 1;
+    if (Math.abs(x - cx0) < CW * 0.07) continue;
+    const inner = x + far * (RW + 20), outer = cx0 + far * (CW / 2 + 46), cxp = (inner + outer) / 2, rx = Math.abs(outer - inner) / 2;
+    if (rx < 56) continue;
+    plots.push({i, far, cx: cxp, cy: y + 26, rx, ry: 64 + rnd(i, 5) * 10, inner});
+  }
+  for (const p of plots) g += `<ellipse cx="${p.cx}" cy="${p.cy + 9}" rx="${p.rx}" ry="${p.ry}" fill="#EFA11A"/>`;
+  for (const p of plots) g += `<ellipse cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}" fill="#FCE9D6"/>`;
+  // 길
   let d = '';
-  for (let i = 1; i <= N + 1; i++) {
+  for (let i = 0; i <= N + 2; i++) {
     const [x, y] = pos(i);
-    if (i === 1) d += `M${x},${y + 30}L${x},${y}`;
+    if (i === 0) d += `M${x},${y + 40}L${x},${y}`;
     else { const [px, py] = pos(i - 1); d += `C${px},${py - STEP / 2} ${x},${y + STEP / 2} ${x},${y}`; }
   }
-  let g = `<svg width="${WW}" height="${H}"><path d="${d}" fill="none" stroke="#DCD084" stroke-width="64" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ECE3A6" stroke-width="11" stroke-linecap="round" stroke-dasharray="5 86" transform="translate(15,4)"/><path d="${d}" fill="none" stroke="#CFC176" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 132" stroke-dashoffset="50" transform="translate(-17,-4)"/></svg>`;
-  g += `<div class="water" style="top:0;height:${topY}px;border-bottom:9px solid #DCD084;border-radius:0 0 50% 50% / 0 0 30px 30px"></div><div class="water" style="top:${botY}px;bottom:0;border-top:9px solid #DCD084;border-radius:50% 50% 0 0 / 28px 28px 0 0"></div>`;
+  g += `<path d="${d}" fill="none" stroke="#EE9E14" stroke-width="${RW * 2 + 8}" stroke-linecap="round" transform="translate(0,8)"/><path d="${d}" fill="none" stroke="#FFE66E" stroke-width="${RW * 2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#FFF0A0" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 120" transform="translate(-14,-4)" opacity=".7"/>`;
+  // 터에서 길로 이어지는 분홍 디딤돌
+  for (const p of plots) { if (p.i % 2) continue; for (let k = 0; k < 3; k++) { const sx = p.inner + p.far * (10 + k * 17), sy = p.cy + 30 + k * 7 * (p.i % 4 ? 1 : -1); g += `<rect x="${sx - 7}" y="${sy - 4.5}" width="14" height="9" rx="4" fill="#F7A3B0" transform="rotate(${p.far * -16} ${sx} ${sy})"/><rect x="${sx - 7}" y="${sy - 6.5}" width="14" height="9" rx="4" fill="#FBC3CB" transform="rotate(${p.far * -16} ${sx} ${sy})"/>`; } }
+  g += '</svg>';
 
   // 소품: 발판·길과 서로 겹치지 않는 자리에만 놓고, 아래 있는 것이 위 것을 가리게 y 순서로 그려요.
-  const block = [], props = [];
-  for (let i = 1; i <= N + 1; i++) {
-    const [x, y] = pos(i); block.push([x - 50, y - 46, x + 50, y + 78]);
-    const [nx, ny] = pos(i + 1); for (const t of [0.33, 0.66]) { const mx = x + (nx - x) * t, my = y + (ny - y) * t; block.push([mx - 44, my - 40, mx + 44, my + 40]); }
+  const block = [], props = [], topY = 70, botY = H - 30;
+  for (let i = 0; i <= N + 1; i++) {
+    const [x, y] = pos(i); block.push([x - 50, y - 46, x + 50, y + 82]);
+    const [nx, ny] = pos(i + 1); for (const t of [0.33, 0.66]) { const mx = x + (nx - x) * t, my = y + (ny - y) * t; block.push([mx - 46, my - 40, mx + 46, my + 40]); }
   }
   const put = (k, x, y, w, cls = '') => {
-    const hh = w * PROP[k], tall = k.includes('tree'), r = [x - w * (tall ? 0.4 : 0.38), y - hh * (tall ? 0.92 : 0.7), x + w * (tall ? 0.4 : 0.38), y + 8];
-    if (y > botY - 14 || y - hh < topY + 16) return false;
+    const hh = w * (PROP[k] || 1), r = [x - w * 0.4, y - hh * 0.72, x + w * 0.4, y + 8];
+    if (y > botY || y - hh < topY) return false;
     if (block.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return false;
     block.push(r); props.push({k, x, y, w, cls}); return true;
   };
   if (ART) {
     for (let i = 10; i <= N; i += 10) { const [x, y] = pos(i), far = x > cx0 ? -1 : 1, cls = S.stars[i] ? ' got' : '';   // 발판 옆 빈자리를 가까운 곳부터 찾아요
-      for (const [dx, dy] of [[104, 44], [-100, 44], [124, 20], [-124, 20], [140, 70], [-140, 70], [160, 0], [-160, 0]]) if (put('chest', x + far * dx, y + dy, 84, cls)) break; }
-    const MID = ['n-rock', 'n-stump', 'n-mushroom', 'n-barrel', 'n-sign', 'n-fence'], SIZE = {'n-tree':150, 'n-tree2':138, 'n-rock':92, 'n-bush':78, 'n-fence':96, 'n-stump':64, 'n-mushroom':82, 'n-barrel':56, 'n-sign':58, 'n-flowers':44, 'n-tuft':34};
-    for (let i = 1; i <= N; i++) {
-      const [x, y] = pos(i), far = x > cx0 ? -1 : 1, edge = cx0 + far * CW * 0.43, k = i % 4, j = rnd(i, 1);
-      // 발판 반대쪽 가장자리: 큰 것(나무) 또는 중간 것(바위·그루터기·버섯·통·표지판·울타리)
-      if (k === 1) put('n-tree', edge + far * 8, y + 60, SIZE['n-tree']);
-      else if (k === 3) put('n-tree2', edge + far * 10, y + 54, SIZE['n-tree2']);
-      else { const m = MID[Math.floor(j * MID.length)]; put(m, edge - far * 8, y + 44, SIZE[m]); }
-      // 그 사이사이 작은 것
-      const a = rnd(i, 2), b = rnd(i, 3), c2 = rnd(i, 4);
-      if (a > 0.4) { const m = a > 0.85 ? 'n-flowers' : a > 0.65 ? 'n-bush' : 'n-tuft'; put(m, cx0 + far * CW * (0.16 + b * 0.2), y + STEP * (0.45 + c2 * 0.3), SIZE[m] * 0.85); }
-      if (b > 0.55) { const m = b > 0.88 ? 'n-flowers' : b > 0.72 ? 'n-barrel' : 'n-tuft'; put(m, cx0 - far * CW * (0.37 + c2 * 0.08), y + 18 + a * 56, SIZE[m] * 0.9); }
-      // 넓은 화면: 길 바깥쪽 풀밭도 성기게 채워요.
-      for (const side of [-1, 1]) for (let c = 0, ox = CW / 2 + 110; ox < WW / 2 + 60; c++, ox += 170) {
-        const v = rnd(i * 7 + c, side + 5) * 1.5; if (v > 1) continue;
-        const kk = v < 0.26 ? 'n-tree' : v < 0.46 ? 'n-tree2' : v < 0.6 ? 'n-bush' : v < 0.9 ? MID[Math.floor(rnd(c, i * 3) * MID.length)] : 'n-flowers';
-        put(kk, cx0 + side * (ox + (rnd(i, c + side) - 0.5) * 110), y + 50 + (rnd(c, i) - 0.5) * 90, SIZE[kk]);
+      for (const [dx, dy] of [[104, 44], [-100, 44], [124, 20], [-124, 20], [140, 70], [-140, 70], [160, 0], [-160, 0]]) if (put('j-chest', x + far * dx, y + dy, 80, cls)) break; }
+    const HOUSE = ['j-f-strawberry', 'j-house3', 'j-f-orange', 'j-f-apple', 'j-house4', 'j-f-watermelon', 'j-f-lemon', 'j-house2', 'j-house1'], SMALL = ['j-tree', 'j-cube-o', 'j-tree', 'j-cube-g', 'j-car', 'j-tree'];
+    const SIZE = {'j-house1':112, 'j-house2':118, 'j-house3':96, 'j-house4':112, 'j-f-strawberry':110, 'j-f-orange':110, 'j-f-apple':106, 'j-f-watermelon':114, 'j-f-lemon':104, 'j-tree':64, 'j-tree2':78, 'j-cube-o':62, 'j-cube-g':46, 'j-jelly':70, 'j-car':66};
+    let hn = 0;
+    for (const p of plots) {
+      const i = p.i, a = rnd(i, 2), b = rnd(i, 3), edgeX = cx0 + p.far * CW / 2, span = Math.abs(edgeX - p.inner), out = (p.inner + edgeX) / 2 + p.far * span * 0.12;   // 보이는 터 폭 안에 들어오게
+      if (i % 3 !== 1) {                                       // 집 하나 + 옆에 작은 것
+        const hk = HOUSE[hn++ % HOUSE.length], hw = Math.min(SIZE[hk], span * 0.74); put(hk, out, p.cy + 30, hw);
+        const sk = a > 0.5 ? 'j-tree' : 'j-cube-g'; put(sk, p.inner + p.far * (22 + b * 10), p.cy + 50 - a * 70, SIZE[sk] * 0.8);
+      } else {                                                 // 집 없는 터: 젤리 조각·나무·차
+        const s1 = SMALL[Math.floor(a * SMALL.length)], s2 = SMALL[Math.floor(b * SMALL.length)];
+        put(s1, out, p.cy + 34, Math.min(SIZE[s1] * 1.15, span * 0.6)); if (s2 !== s1) put(s2, p.inner + p.far * 30, p.cy + 4 + b * 30, SIZE[s2] * 0.85);
+      }
+    }
+    for (let i = 1; i <= N; i++) {                             // 발판 쪽 바깥 가장자리에도 작은 것 하나씩
+      const [x, y] = pos(i), far = x > cx0 ? -1 : 1, a = rnd(i, 6); if (a < 0.45) continue;
+      const sk = SMALL[Math.floor(rnd(i, 11) * 4)]; put(sk, cx0 - far * CW * (0.39 + rnd(i, 12) * 0.03), y + 20 + a * 50, SIZE[sk] * 0.8);
+      // 넓은 화면: 길 바깥쪽에도 집과 나무를 성기게(집 밑에는 작은 터)
+      for (const side of [-1, 1]) for (let c = 0, ox = CW / 2 + 150; ox < WW / 2 + 60; c++, ox += 190) {
+        const v = rnd(i * 7 + c, side + 5) * 1.6; if (v > 1) continue;
+        const kk = v < 0.45 ? HOUSE[Math.floor(rnd(c, i * 3) * HOUSE.length)] : SMALL[Math.floor(rnd(c + 3, i) * SMALL.length)], w = SIZE[kk] * (v < 0.45 ? 1.05 : 1.1);
+        const px = cx0 + side * (ox + (rnd(i, c + side) - 0.5) * 110), py = y + 50 + (rnd(c, i) - 0.5) * 90;
+        if (put(kk, px, py, w) && v < 0.45) props[props.length - 1].plot = 1;
       }
     }
   }
   props.sort((a, b) => a.y - b.y);
   let h = g;
-  for (const q of props) { const sw = q.w * (q.k.includes('tree') ? 0.5 : 0.78); h += `<span class="sh" style="left:${q.x}px;top:${q.y}px;width:${sw}px;height:${Math.max(8, sw * 0.2)}px"></span>`; }
-  for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.9}px">+${CHEST}${ic('coin')}</span>`; }
+  for (const q of props) if (q.plot) h += `<span class="plot" style="left:${q.x}px;top:${q.y - 6}px;width:${q.w * 1.7}px;height:${q.w * 0.8}px"></span>`;
+  for (const q of props) { const sw = q.w * (q.k.includes('tree') ? 0.46 : 0.82); h += `<span class="sh" style="left:${q.x}px;top:${q.y}px;width:${sw}px;height:${Math.max(8, sw * 0.22)}px"></span>`; }
+  for (const q of props) { h += `<img class="dc${q.cls}" src="assets/${q.k}.webp" alt="" style="left:${q.x}px;top:${q.y}px;width:${q.w}px">`; if (q.k === 'j-chest' && !q.cls) h += `<span class="tag" style="left:${q.x}px;top:${q.y - q.w * 0.95}px">+${CHEST}${ic('coin')}</span>`; }
   for (let i = 1; i <= N; i++) {
     const [x, y] = pos(i), def = levelDef(i), st = S.stars[i] || 0, lock = i > S.max, cur = i === S.max;
     const gb = def.g === 'none' ? '' : `<span class="gb">${arrow(GRAV[def.g].rot, '#fff')}</span>`;
