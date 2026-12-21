@@ -28,7 +28,8 @@
   --w:44px; --hh:48px; --d:5px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{touch-action:manipulation}
 /* 글자는 전부 티머니 둥근바람 ExtraBold(둥근 서체). 파일은 원본 그대로 assets/fonts 에 둬요. */
 @font-face{font-family:'Tmoney RoundWind';src:url(assets/fonts/TmoneyRoundWindExtraBold.woff) format('woff');font-weight:100 900;font-display:swap}
 body{font-family:'Tmoney RoundWind','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;font-synthesis:none;color:var(--ink);background:var(--grass);touch-action:manipulation}
@@ -1137,10 +1138,21 @@ if (NATIVE && CAP.Plugins && CAP.Plugins.App) {
   A.addListener('resume', () => { if (AC && S.music) musicStart(); });
 }
 addEventListener('resize', () => { if (G.g) layout(); if (document.body.classList.contains('map')) buildMap(); });
-for (const ev of ['contextmenu','selectstart','dragstart','gesturestart']) document.addEventListener(ev, e => e.preventDefault());
-document.addEventListener('touchmove', e => { if (!e.target.closest('#veil,#mScroll')) e.preventDefault(); }, {passive:false});
-let lastEnd = 0;
-document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastEnd < 300 && !e.target.closest('button')) e.preventDefault(); lastEnd = n; }, {passive:false});
+// 아이폰 사파리는 viewport 의 user-scalable=no 를 무시해요. 화면 확대가 어디서도 되지 않게 따로 막아요.
+for (const ev of ['contextmenu','selectstart','dragstart']) document.addEventListener(ev, e => e.preventDefault());
+for (const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
+// 두 손가락은 어디서든 막고, 한 손가락 끌기는 시트·지도 스크롤 안에서만 허용해요.
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#veil,#mScroll')) e.preventDefault(); }, {passive:false});
+// 두 번 톡 눌러 확대: 0.3초 안에 같은 자리를 다시 누르면 그 두 번째 누름의 확대를 막고, 버튼이면 대신 눌러 줘요.
+let tapEnd = 0, tapX = 0, tapY = 0, tapStart = null;
+document.addEventListener('touchstart', e => { tapStart = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now()} : null; }, {passive:true});
+document.addEventListener('touchend', e => {
+  const t = tapStart, c = e.changedTouches[0]; tapStart = null;
+  if (!t || !c || e.touches.length || Math.hypot(c.clientX - t.x, c.clientY - t.y) > 10 || performance.now() - t.t > 300) return;
+  const now = performance.now(), again = now - tapEnd < 300 && Math.hypot(c.clientX - tapX, c.clientY - tapY) < 40;
+  tapEnd = again ? 0 : now; tapX = c.clientX; tapY = c.clientY;
+  if (again && e.cancelable && !e.target.closest('#board')) { e.preventDefault(); const bt = e.target.closest('button'); if (bt && !bt.disabled) bt.click(); }
+}, {passive:false});
 
 probeArt().then(ok => {
   ART = ok; if (ok) applyArt();
