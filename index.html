@@ -109,6 +109,7 @@ img{pointer-events:none;-webkit-user-drag:none}
 /* ── 판: 하늘색 받침 + 짙은 우물, 그 위에 부드러운 타일 ── */
 #stage{flex:1;min-height:0;position:relative;margin:8px 0}
 #board{position:absolute;left:50%;top:50%;touch-action:none;isolation:isolate}
+#stage,#board *{touch-action:none}
 #board::before{content:"";position:absolute;z-index:-2;inset:calc(var(--w) * -.36) calc(var(--w) * -.36) calc(var(--w) * -.4);border-radius:calc(var(--w) * .6);background:linear-gradient(180deg,var(--sky1),var(--sky2));box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 6px 0 var(--sky-d),0 12px 14px rgba(10,50,100,.35)}
 #board::after{content:"";position:absolute;z-index:-1;inset:calc(var(--w) * -.16) calc(var(--w) * -.16) calc(var(--w) * -.18);border-radius:calc(var(--w) * .4);background:var(--well);box-shadow:inset 0 3px 6px rgba(0,40,90,.45)}
 #board.hide .tile{visibility:hidden}
@@ -1143,16 +1144,22 @@ for (const ev of ['contextmenu','selectstart','dragstart']) document.addEventLis
 for (const ev of ['gesturestart','gesturechange','gestureend']) document.addEventListener(ev, e => e.preventDefault(), {passive:false});
 // 두 손가락은 어디서든 막고, 한 손가락 끌기는 시트·지도 스크롤 안에서만 허용해요.
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !e.target.closest('#veil,#mScroll')) e.preventDefault(); }, {passive:false});
-// 두 번 톡 눌러 확대: 0.3초 안에 같은 자리를 다시 누르면 그 두 번째 누름의 확대를 막고, 버튼이면 대신 눌러 줘요.
-let tapEnd = 0, tapX = 0, tapY = 0, tapStart = null;
-document.addEventListener('touchstart', e => { tapStart = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now()} : null; }, {passive:true});
+// 두 번 톡 눌러 확대: 간격이나 자리로 골라 막으면 빠른 연타에서 새요. 모든 탭의 기본 동작을 막고 click 은 직접 보내요(판은 pointerdown 으로 움직여서 click 이 필요 없어요).
+const taps = new Map();
+document.addEventListener('touchstart', e => { for (const t of e.changedTouches) taps.set(t.identifier, [t.clientX, t.clientY]); }, {passive:true});
+document.addEventListener('touchcancel', e => { for (const t of e.changedTouches) taps.delete(t.identifier); });
 document.addEventListener('touchend', e => {
-  const t = tapStart, c = e.changedTouches[0]; tapStart = null;
-  if (!t || !c || e.touches.length || Math.hypot(c.clientX - t.x, c.clientY - t.y) > 10 || performance.now() - t.t > 300) return;
-  const now = performance.now(), again = now - tapEnd < 300 && Math.hypot(c.clientX - tapX, c.clientY - tapY) < 40;
-  tapEnd = again ? 0 : now; tapX = c.clientX; tapY = c.clientY;
-  if (again && e.cancelable && !e.target.closest('#board')) { e.preventDefault(); const bt = e.target.closest('button'); if (bt && !bt.disabled) bt.click(); }
+  audio(); musicStart();   // 아이폰은 손을 뗄 때 소리를 허락해요
+  const canceled = e.cancelable; if (canceled) e.preventDefault();
+  for (const t of e.changedTouches) {
+    const p = taps.get(t.identifier); taps.delete(t.identifier);
+    if (!canceled || !p || Math.hypot(t.clientX - p[0], t.clientY - p[1]) > 12) continue;   // 끌기·스크롤은 누름이 아니에요
+    const el = t.target; if (!el.isConnected || el.closest('#board')) continue;
+    const bt = el.closest('button'); if (bt && bt.disabled) continue;
+    (bt || el).dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, clientX:t.clientX, clientY:t.clientY}));
+  }
 }, {passive:false});
+document.addEventListener('dblclick', e => e.preventDefault());
 
 probeArt().then(ok => {
   ART = ok; if (ok) applyArt();
